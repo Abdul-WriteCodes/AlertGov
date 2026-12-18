@@ -1,8 +1,8 @@
 # AlertGov
 
-From citizen reports to actionable public intelligence. Open-source, AI-assisted civic issue triage, starting with Kwara State.
+AlertGov is an AI-powered platform that lets Kwara state residents report public issues (e.g. damaged roads, abandoned public infrastructure projects, environmental issues, damaged waterborne pipelines etc) in English, Hausa and Pidgin and use AI agent to
+route it to the right government agency (e.g. Ministry of Works, KWARMA, Kwara State Water Corporation etc) to see the problem in realtime and coordinate appropiate intervention
 
-AlertGov is **not** connected to any government system. Agencies and routing rules in `supabase/migrations/0002_seed_rules.sql` are labelled demo data and must be verified against official sources before real use.
 
 ## How it works
 Report → AI extracts category, urgency signals and language → similar nearby reports are merged into one issue → deterministic, explainable priority score → rules table recommends an agency (or flags *jurisdiction uncertain*) → staff track status.
