@@ -2,7 +2,6 @@
 In Kwara state, residents often don't know which government agency is responsible for coordinating response to public issues (e.g. broken public infrastructures, abandoned projects, 
 a blocked drainange, damaged roads) or find it hard to see their demand for response get to the right department to take up action.
 
-
 AlertGov (built for the govern track) is built as an integrated platform that brings people and Kwara state government agency together in taking a collaborative effort in identifying public issues 
 (e.g. damaged roads, abandoned public infrastructure projects, illegal waste dumpings, damaged waterborne pipelines etc), report them in realtime through an AI agent that route all identified issues to the right agency/departmen (e.g. Ministry of Works, KWARMA, Kwara State Water Corporation etc) 
 through an AI agent so that appropiate intervention can be coordinated
@@ -38,14 +37,12 @@ AlertGOV has two major interface: The Public Interface and the Government Agency
 	- Delegate the tasks to the appropiate agency if AI was wrong
 	- Update the issue for being resolved so that Citizens can see that government have fixed the problem
 
-Report → AI extracts category, urgency signals and language → similar nearby reports are merged into one issue → deterministic, explainable priority score → rules table recommends an agency (or flags *jurisdiction uncertain*) → staff track status.
-
 
 ## Key Roles and who sees what
-- **AI agent:** routes each issue to a department only when it is confident. Otherwise `agency_code` stays empty and the guess is kept in `suggested_agency_code` for a human.
-- **Central admin** (`triage_admin`, at `/admin` and `/triage`): sees every issue and the AI's routing on the map, confirms or corrects the assignment, and handles everything marked "Awaiting review".
-- **Department officer** (`officer`, at `/dept`): sees only issues assigned to their agency, on the map and in the list. This is enforced by row-level security in Postgres (migration 0004), not by the UI.
-- **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
+- **AI agent:** routes each issue to a department only when it is confident.
+- **Central admin: sees every issue and the AI's routing on the map, confirms or corrects the assignment, and handles everything marked "Awaiting review".
+- **Department officer: sees only issues assigned to their agency, on the map and in the list.
+- **Citizens and the public:** read public issues, .
 
 ## Stacks
 AlertGov is built with Claude Code coding agent (Sonnet 5.5), while I act as human in the loop. The core stacks I used are:
@@ -57,6 +54,34 @@ AlertGov is built with Claude Code coding agent (Sonnet 5.5), while I act as hum
 - Security: Cloudflare Turnstile
 - IDE, Testing and Version Control: Notepadd++, Spyder. GitHub and GitHub Actions 
 - Deployment and Edge Runtime: Cloudflare Workers and Wranglers
+
+
+## How AI is used in Developing AlertGov
+From idea to live product, AlertGOV is built with AI (ChatGPT and Claude Code in the following ways: 
+
+<p align="center">
+  <img src="assets/UseAI.png" alt="Logo" width="1000"/>
+</p>
+
+1. Idea Generation and AI-Assisted Research with ChatGPT
+I leveraged ChatGPT for preliminary analysis of the hackathon build tracks, research into governance-related public problems, and curation of ideas that could be feasibly developed into working prototypes. Key activities included:
+	- Problem discovery and prioritisation: Role-based prompting of ChatGPT to identify 20 public problems requiring effective governance and oversight in Nigeria, narrowing the scope to Kwara State
+	- Product specification: Using AI to assist in drafting the Product Requirements Document (PRD), aligning it with the system architecture and agent orchestration workflow that I conceptualised and developed.
+
+2. AI-Assisted Development and Orchestration with Claude Code
+I leveraged Claude Code and role-based and context-aware iterative prompting to develop AlertGov's system architecture, implementation logic, and agent orchestration layer while making deliberate decisions regarding model selection, feature implementation, and refinement. Key activities included:
+	- Context and skill engineering: Providing Claude Code with task-specific instructions, reusable skills (SKILL.md), and implementation context to guide development.
+	- Iterative code generation: Generating, reviewing, refining, and integrating code through structured prompting and continuous feedback.
+	- Testing and debugging: Using AI-assisted testing, vulnerability analysis, debugging, and code refinement to identify and address implementation issues.
+
+3. Evaluation GitHub Actions and YAML-based Workflow Automation
+I integrated Claude Code with GitHub Actions and YAML-based workflow automation (.github/workflows/*.yml) to facilitate repeatable experiments, automated evaluation, and the recording of results. Key activities included:
+- Agent behaviour evaluation: Assessing orchestration reliability, task execution consistency, and failure handling across agent workflows.
+- Model output evaluation: Examining model-generated outputs for factual accuracy, hallucination risks, and reliability.
+- Experiment automation: Leveraging GitHub Actions to execute evaluation workflows, automate experiment runs, and populate repository directories with generated results for subsequent analysis.
+
+
+## Safety and Reliability of AlertGov
 
 
 
@@ -86,11 +111,3 @@ npm run deploy
 `NEXT_PUBLIC_*` values are inlined at build time, so have them in `.env.local` (or your CI env) when you run `npm run deploy`. The domain is set in `wrangler.jsonc`. Set a monthly spend cap in the OpenAI dashboard.
 
 To retry reports stuck in `pending`/`failed`, call `POST /api/process-pending` with the `x-cron-secret` header from a scheduler.
-
-## Privacy and safety
-- Never commit real data or keys. Reports are private (RLS with no policies); the public sees issues, not reporters.
-- Phone numbers and emails are masked before text is sent to OpenAI. Check OpenAI's current data-retention terms and publish a privacy notice (NDPA) before collecting real reports.
-- Staff permissions are enforced in Postgres functions (`set_issue_status`, `reassign_issue`, `cluster_reports`), not only in the UI.
-
-## Not built yet
-EXIF GPS reading, WhatsApp/SMS intake, a labelled evaluation set with precision/recall reporting, vision-based duplicate checks, per-agency analytics, and a licence file (choose one before accepting contributions).
