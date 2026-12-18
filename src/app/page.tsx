@@ -155,7 +155,7 @@ export default function Home() {
           <div className="lp-wrap">
             <nav className="lp-nav" aria-label="Main">
               <Link href="/" className="lp-logo"><span className="lp-logo-tile"><MapPinned size={19} aria-hidden /></span>AlertGov</Link>
-              <div className="lp-links"><a href="#how">How it works</a><a href="#snapshot">Example</a><a href="#departments">For departments</a><a href="#faq">FAQ</a></div>
+              <div className="lp-links"><a href="#how">How it works</a><a href="#snapshot">Demo</a><a href="#departments">For departments</a><a href="#faq">FAQ</a></div>
               <NavActions />
             </nav>
           </div>
