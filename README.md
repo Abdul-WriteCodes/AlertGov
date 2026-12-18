@@ -46,11 +46,13 @@ Report → AI extracts category, urgency signals and language → similar nearby
 - **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
 
 ## Stack
+- ## Stack
 - Frontend: Next.js, React component, Typsecript, CSS, Progressive Web App
 - Backend: Next.js API Routes
 - Database: Supabase (Auth, Storage), PLpgSQL, PostGIS (location), pgvector
-
-Next.js (TypeScript) on Cloudflare Workers via OpenNext · Supabase (Postgres, PostGIS, pgvector, Auth, Storage) · OpenAI · Leaflet/OpenStreetMap.
+- Map: Leaflet/OpenStreetMap
+- AI: OpenAI Models (gpt-6-sol and text-embedding-3-small)
+- Coding Agent: Claude Code using Sonnet 5.5
 
 ## Setup
 1. Create a Supabase project. In the SQL editor run `supabase/migrations/0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, then `0006_ai_accuracy.sql` (or use the Supabase CLI).
