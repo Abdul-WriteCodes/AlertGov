@@ -25,12 +25,8 @@ AlertGov as an AI-powered platform promotes:
 Report → AI extracts category, urgency signals and language → similar nearby reports are merged into one issue → deterministic, explainable priority score → rules table recommends an agency (or flags *jurisdiction uncertain*) → staff track status.
 
 <p align="center">
-  <img src="assets/Demo.jpg" alt="Logo" width="1000"/>
+  <img src="assets/demo.jpg" alt="Logo" width="1000"/>
 </p>
-
-- **LLM:** extraction and embeddings only (`src/lib/ai.ts`, swappable via the `AIProvider` interface).
-- **Rules, not prompts:** priority (`src/lib/priority.ts`) and jurisdiction (`jurisdiction_rules` table + `src/lib/routing.ts`).
-- **Dedup:** category + radius filter in PostGIS, then pgvector similarity (`find_similar_report`).
 
 ## Roles and who sees what
 - **AI agent:** routes each issue to a department only when it is confident. Otherwise `agency_code` stays empty and the guess is kept in `suggested_agency_code` for a human.
@@ -46,13 +42,15 @@ Report → AI extracts category, urgency signals and language → similar nearby
 - **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
 
 ## Stack
-- ## Stack
+AlertGov is built with Claude Code coding agent (Sonnet 5.5), while I act as human in the loop. The core stacks I used are:
+
 - Frontend: Next.js, React component, Typsecript, CSS, Progressive Web App
 - Backend: Next.js API Routes
 - Database: Supabase (Auth, Storage), PLpgSQL, PostGIS (location), pgvector
 - Map: Leaflet/OpenStreetMap
 - AI: OpenAI Models (gpt-6-sol and text-embedding-3-small)
-- Coding Agent: Claude Code using Sonnet 5.5
+- IDE: Notepadd++ and Spyder
+
 
 ## Setup
 1. Create a Supabase project. In the SQL editor run `supabase/migrations/0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, then `0006_ai_accuracy.sql` (or use the Supabase CLI).
