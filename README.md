@@ -1,4 +1,4 @@
-# Problem and Hackathon Project Idea- AlertGov
+# Idea and Hackathon Project Statement- AlertGov
 In Kwara state, residents often don't know which government agency is responsible for coordinating response to public issues (e.g. broken public infrastructures, abandoned projects, 
 a blocked drainange, damaged roads) or find it hard to see their demand for response get to the right department to take up action.
 
@@ -22,34 +22,42 @@ AlertGov as an AI-powered platform promotes:
 
 
 ## How it works
-Report → AI extracts category, urgency signals and language → similar nearby reports are merged into one issue → deterministic, explainable priority score → rules table recommends an agency (or flags *jurisdiction uncertain*) → staff track status.
-
 <p align="center">
   <img src="assets/demo.jpg" alt="Logo" width="1000"/>
 </p>
 
-## Roles and who sees what
+AlertGOV has two major interface: The Public Interface and the Government Agency Interface
+- At the public interface, Kwara Citizens can 
+	- Report public issues in their location (using English, Yoruba, Hausa and Pidgin)
+	- Pin the issue on a location on the map 
+	- An AI agent automatically accept the reported and pinned issue, prioritise them for urgency and send it to the responsible Government agency/department
+
+- At the Government Agency interface, a Kwara state agency official/admin can:
+	- View reported and pinned issues logged by Kwara citizens as they appeared on map
+	- Check for the AI agent accuracy in routing it to the right department
+	- Delegate the tasks to the appropiate agency if AI was wrong
+	- Update the issue for being resolved so that Citizens can see that government have fixed the problem
+
+Report → AI extracts category, urgency signals and language → similar nearby reports are merged into one issue → deterministic, explainable priority score → rules table recommends an agency (or flags *jurisdiction uncertain*) → staff track status.
+
+
+## Key Roles and who sees what
 - **AI agent:** routes each issue to a department only when it is confident. Otherwise `agency_code` stays empty and the guess is kept in `suggested_agency_code` for a human.
 - **Central admin** (`triage_admin`, at `/admin` and `/triage`): sees every issue and the AI's routing on the map, confirms or corrects the assignment, and handles everything marked "Awaiting review".
 - **Department officer** (`officer`, at `/dept`): sees only issues assigned to their agency, on the map and in the list. This is enforced by row-level security in Postgres (migration 0004), not by the UI.
 - **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
 
-
-## Roles and who sees what
-- **AI agent:** routes each issue to a department only when it is confident. Otherwise `agency_code` stays empty and the guess is kept in `suggested_agency_code` for a human.
-- **Central admin** (`triage_admin`, at `/admin` and `/triage`): sees every issue and the AI's routing on the map, confirms or corrects the assignment, and handles everything marked "Awaiting review".
-- **Department officer** (`officer`, at `/dept`): sees only issues assigned to their agency, on the map and in the list. This is enforced by row-level security in Postgres (migration 0004), not by the UI.
-- **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
-
-## Stack
+## Stacks
 AlertGov is built with Claude Code coding agent (Sonnet 5.5), while I act as human in the loop. The core stacks I used are:
-
 - Frontend: Next.js, React component, Typsecript, CSS, Progressive Web App
 - Backend: Next.js API Routes
 - Database: Supabase (Auth, Storage), PLpgSQL, PostGIS (location), pgvector
 - Map: Leaflet/OpenStreetMap
-- AI: OpenAI Models (gpt-6-sol and text-embedding-3-small)
-- IDE: Notepadd++ and Spyder
+- AI model: OpenAI Models (gpt-6-sol and text-embedding-3-small)
+- Security: Cloudflare Turnstile
+- IDE, Testing and Version Control: Notepadd++, Spyder. GitHub and GitHub Actions 
+- Deployment and Edge Runtime: Cloudflare Workers and Wranglers
+
 
 
 ## Setup
