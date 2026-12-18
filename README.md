@@ -21,22 +21,6 @@ Report → AI extracts category, urgency signals and language → similar nearby
 - **Department officer** (`officer`, at `/dept`): sees only issues assigned to their agency, on the map and in the list. This is enforced by row-level security in Postgres (migration 0004), not by the UI.
 - **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
 
-## Stack
-Next.js (TypeScript) on Cloudflare Workers via OpenNext · Supabase (Postgres, PostGIS, pgvector, Auth, Storage) · OpenAI · Leaflet/OpenStreetMap.
-
-## Setup
-1. Create a Supabase project. In the SQL editor run `supabase/migrations/0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, then `0006_ai_accuracy.sql` (or use the Supabase CLI).
-2. `cp .env.example .env.local` and fill in the values. The service-role key and OpenAI key are server-only.
-3. `npm install && npm run dev`
-4. Seed synthetic data: `npm run seed`
-5. Make the first admin. Sign up at `/dept` ("Request access"), then run once in the SQL editor:
-   ```sql
-   insert into profiles (user_id, role, agency_code)
-   select id, 'triage_admin', null from auth.users where email = 'you@example.com'
-   on conflict (user_id) do update set role = 'triage_admin', agency_code = null;
-   ```
-   Every other staff member requests access the same way. You approve them at `/admin` and choose their department. Admin accounts are only ever created with SQL.
-   (If you turned on email confirmation in Supabase Auth, staff must confirm their email before signing in.)
 
 ## Roles and who sees what
 - **AI agent:** routes each issue to a department only when it is confident. Otherwise `agency_code` stays empty and the guess is kept in `suggested_agency_code` for a human.
