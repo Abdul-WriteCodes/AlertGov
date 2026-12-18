@@ -1,7 +1,11 @@
 # AlertGov
+<p align="center">
+  <img src="assets/landingpage.jpg" alt="Logo" width="1000"/>
+</p>
 
 AlertGov is an AI-powered platform that lets Kwara state residents report public issues (e.g. damaged roads, abandoned public infrastructure projects, environmental issues, damaged waterborne pipelines etc) in English, Hausa and Pidgin and use AI agent to
 route it to the right government agency (e.g. Ministry of Works, KWARMA, Kwara State Water Corporation etc) to see the problem in realtime and coordinate appropiate intervention
+
 
 
 ## How it works
