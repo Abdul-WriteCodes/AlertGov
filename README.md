@@ -21,15 +21,12 @@ AlertGov as an AI-powered platform promotes:
 - Transparency and Inclusion: Every issues fixed/unfixed is pinned on a public map for citizens and kwara state agency to see at the same time, making AlertGov a systen that brings Kwara residents more close to the government, 
 
 
-
-
-
-
-
-
-
 ## How it works
 Report → AI extracts category, urgency signals and language → similar nearby reports are merged into one issue → deterministic, explainable priority score → rules table recommends an agency (or flags *jurisdiction uncertain*) → staff track status.
+
+<p align="center">
+  <img src="assets/Demo.jpg" alt="Logo" width="1000"/>
+</p>
 
 - **LLM:** extraction and embeddings only (`src/lib/ai.ts`, swappable via the `AIProvider` interface).
 - **Rules, not prompts:** priority (`src/lib/priority.ts`) and jurisdiction (`jurisdiction_rules` table + `src/lib/routing.ts`).
@@ -49,6 +46,10 @@ Report → AI extracts category, urgency signals and language → similar nearby
 - **Citizens and the public:** read `public_issues`, a view with all routing internals blanked, so status updates show as before.
 
 ## Stack
+- Frontend: Next.js, React component, Typsecript, CSS, Progressive Web App
+- Backend: Next.js API Routes
+- Database: Supabase (Auth, Storage), PLpgSQL, PostGIS (location), pgvector
+
 Next.js (TypeScript) on Cloudflare Workers via OpenNext · Supabase (Postgres, PostGIS, pgvector, Auth, Storage) · OpenAI · Leaflet/OpenStreetMap.
 
 ## Setup
