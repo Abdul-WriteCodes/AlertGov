@@ -1,0 +1,1840 @@
+# =====================================================================================
+#  AlertGov: apply the Hevalx layout, UI and type scale
+# =====================================================================================
+#  WHAT IT DOES
+#    Writes the 15 changed files into this repo, typechecks the result, and pushes it.
+#
+#  HOW TO USE (phone friendly)
+#    1. In GitHub, create the file  .github/workflows/bootstrap.yml  and paste this whole file
+#       (this replaces the old bootstrap file, which has already done its job).
+#    2. Commit it to your default branch.
+#    3. Open Actions > "Apply Hevalx UI to AlertGov" > Run workflow.
+#    4. Leave "target" as "branch" the first time. Your live site is NOT touched.
+#    5. Open the new branch, check it, then merge it (Pull request > Merge) when happy.
+#
+#  SAFETY
+#    - Default target is a NEW branch. Nothing on main changes until you merge.
+#    - Refuses to run unless this really is the AlertGov repo.
+#    - Typechecks the whole project before anything is committed. A failure stops the run.
+#    - Commits ONLY the 15 files listed below. No lockfile, no stray files.
+#    - Pushing a branch does not touch your Cloudflare site unless Cloudflare is set to build branches.
+#
+#  FILES (15)
+#    package.json
+#    src/app/globals.css
+#    src/app/layout.tsx
+#    src/components/AppShell.tsx
+#    src/components/ui.tsx
+#    src/components/MapView.tsx
+#    src/components/IssuesBoard.tsx
+#    src/components/AdminBoard.tsx
+#    src/components/StaffBoard.tsx
+#    src/components/ReportForm.tsx
+#    src/app/page.tsx
+#    src/app/report/page.tsx
+#    src/app/dept/page.tsx
+#    src/app/triage/page.tsx
+#    src/app/admin/page.tsx
+# =====================================================================================
+name: Apply Hevalx UI to AlertGov
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to push: branch (safe, default) or main (straight to the default branch)"
+        required: false
+        default: "branch"
+        type: choice
+        options:
+          - branch
+          - main
+      branch_name:
+        description: "Branch name used when target is branch"
+        required: false
+        default: "ui/hevalx-layout"
+      typecheck:
+        description: "Run npm install and tsc before committing (recommended)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+env:
+  # The only files this workflow is allowed to commit.
+  FILES_LIST: |
+    package.json
+    src/app/globals.css
+    src/app/layout.tsx
+    src/components/AppShell.tsx
+    src/components/ui.tsx
+    src/components/MapView.tsx
+    src/components/IssuesBoard.tsx
+    src/components/AdminBoard.tsx
+    src/components/StaffBoard.tsx
+    src/components/ReportForm.tsx
+    src/app/page.tsx
+    src/app/report/page.tsx
+    src/app/dept/page.tsx
+    src/app/triage/page.tsx
+    src/app/admin/page.tsx
+
+jobs:
+  apply:
+    name: Apply UI update
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # ---------------------------------------------------------------- 0. Prepare
+      - name: "0a. Check out repository"
+        uses: actions/checkout@v4
+
+      - name: "0b. Make sure this is the AlertGov repo"
+        run: |
+          if [ ! -f package.json ] || ! grep -q '"name": "alertgov"' package.json; then
+            echo "::error::package.json is missing or is not AlertGov. Run this inside your AlertGov repo."
+            exit 1
+          fi
+          if [ ! -d src/app ] || [ ! -d src/components ]; then
+            echo "::error::src/app or src/components not found. Expected the AlertGov layout."
+            exit 1
+          fi
+          echo "AlertGov repo confirmed."
+
+      # ---------------------------------------------------------------- 1/5  Project config: add the icon library (lucide-react)
+      - name: "1/5  Project config: add the icon library (lucide-react)"
+        run: |
+          set -euo pipefail
+
+          # ---- package.json
+          cat > "package.json" <<'CF_FILE_END'
+          {
+            "name": "alertgov",
+            "version": "0.1.0",
+            "private": true,
+            "description": "AI-powered public issue intelligence and service coordination",
+            "scripts": {
+              "dev": "next dev",
+              "build": "opennextjs-cloudflare build",
+              "build:next": "next build",
+              "typecheck": "tsc --noEmit",
+              "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+              "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+              "seed": "tsx --env-file=.env.local scripts/seed.ts"
+            },
+            "dependencies": {
+              "@opennextjs/cloudflare": "^1.20.20",
+              "@supabase/supabase-js": "^2.120.0",
+              "leaflet": "^1.9.4",
+              "lucide-react": "^0.468.0",
+              "next": "^15.5.29",
+              "openai": "^7.71.0",
+              "react": "^19.3.1",
+              "react-dom": "^19.3.1"
+            },
+            "devDependencies": {
+              "@types/leaflet": "^1.9.23",
+              "@types/node": "^26.6.11",
+              "@types/react": "^19.3.3",
+              "@types/react-dom": "^19.3.0",
+              "tsx": "^4.23.15",
+              "typescript": "^5.9.3",
+              "wrangler": "^4.171.0"
+            }
+          }
+          CF_FILE_END
+          echo "wrote package.json"
+
+      # ---------------------------------------------------------------- 2/5  Look and feel: Hevalx stylesheet and root layout with self-hosted fonts
+      - name: "2/5  Look and feel: Hevalx stylesheet and root layout with self-hosted fonts"
+        run: |
+          set -euo pipefail
+
+          # ---- src/app/globals.css
+          mkdir -p "src/app"
+          cat > "src/app/globals.css" <<'CF_FILE_END'
+          /* AlertGov styles: layout, components and type scale follow Hevalx.
+             Colours are variables so the whole look can be changed in one place (see :root). */
+
+          :root {
+            /* Hevalx palette */
+            --amber: #f2b705; --amber-hover: #ffc61f;
+            --blue: #3978e8; --green: #15966b; --red: #d64a3d; --purple: #8b70d6;
+            --sidebar: #111d30; --sidebar-hover: #213552; --sidebar-text: #aeb9c9;
+
+            /* Surfaces and text (these flip in dark mode) */
+            --bg: #f6f8fb; --card: #ffffff; --soft: #f4f7fa; --hover: #f2f5f9;
+            --ink: #172235; --ink-2: #46546a; --muted: #66738a;
+            --line: #e9edf2; --line-strong: #dfe5ec;
+            --topbar: #ffffff;
+
+            /* Priority colours, used on pills, card edges and map dots */
+            --critical: #d64a3d; --high: #e0782b; --medium: #d59636; --low: #15966b;
+
+            --focus: #3978e8;
+            --radius: 12px;
+            --font-body: var(--font-dm-sans), "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+            --font-display: var(--font-manrope), "Manrope", "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+          }
+          @media (prefers-color-scheme: dark) {
+            :root {
+              --bg: #0e1a27; --card: #15263a; --soft: #1b2e45; --hover: #1b2e45;
+              --ink: #e8eef4; --ink-2: #c3cedb; --muted: #9aa8b8;
+              --line: #26394f; --line-strong: #2f4560; --topbar: #121f30;
+              --sidebar: #0a1522;
+            }
+          }
+
+          * { box-sizing: border-box; }
+          html, body { margin: 0; }
+          body { background: var(--bg); color: var(--ink); font: 400 14px/1.5 var(--font-body); -webkit-text-size-adjust: 100%; }
+          a { color: inherit; }
+          button { font: inherit; cursor: pointer; }
+          :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+          h1, h2, h3 { font-family: var(--font-display); color: var(--ink); }
+          .muted { color: var(--muted); }
+          .skip { position: absolute; left: -999px; top: 8px; background: var(--amber); color: #172235; padding: 8px 12px; border-radius: 8px; z-index: 100; font-weight: 600; }
+          .skip:focus { left: 8px; }
+
+          /* ---------- Shell: sidebar + topbar + content ---------- */
+          .shell { min-height: 100vh; }
+          .sidebar { position: fixed; inset: 0 auto 0 0; width: 248px; background: var(--sidebar); color: #fff; padding: 25px 17px; display: flex; flex-direction: column; z-index: 20; overflow-y: auto; }
+          .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px 30px; text-decoration: none; color: #fff; }
+          .brand-mark { width: 37px; height: 37px; border-radius: 11px; background: var(--amber); color: #172235; display: grid; place-items: center; flex-shrink: 0; }
+          .brand b { font: 800 20px var(--font-display); letter-spacing: .5px; display: block; }
+          .brand span { font-size: 10px; letter-spacing: 1px; color: #a8b4c7; display: block; margin-top: 1px; }
+          .sidebar-head { display: flex; align-items: flex-start; }
+          .sidebar-head .brand { flex: 1; min-width: 0; }
+          .nav-label { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; color: #8b97a9; padding: 0 12px 10px; }
+          .sidebar nav { display: grid; gap: 5px; margin-bottom: 22px; }
+          .nav-item { height: 44px; border-radius: 9px; padding: 0 12px; display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--sidebar-text); text-decoration: none; }
+          .nav-item:hover, .nav-item.active { background: var(--sidebar-hover); color: #fff; }
+          .nav-item.active { box-shadow: inset 3px 0 #5590ff; }
+          .sidebar-bottom { margin-top: auto; }
+          .demo-card { background: #1b2b43; border: 1px solid #2b3b53; border-radius: 12px; padding: 15px; }
+          .demo-card .demo-icon { width: 30px; height: 30px; border-radius: 8px; background: #2c4770; color: #8db4ff; display: grid; place-items: center; margin-bottom: 11px; }
+          .demo-card b { font-size: 13px; }
+          .demo-card p { font-size: 12px; line-height: 1.55; color: #aab7c9; margin: 6px 0 0; }
+          .mobile-close, .mobile-menu, .scrim { display: none; }
+          .mobile-close { margin-left: auto; background: transparent; border: 0; color: #dce5f2; width: 40px; height: 40px; place-items: center; }
+
+          .main { margin-left: 248px; min-height: 100vh; }
+          .topbar { height: 68px; background: var(--topbar); border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 38px; position: sticky; top: 0; z-index: 10; }
+          .breadcrumb { font-size: 13px; color: var(--muted); display: flex; align-items: center; min-width: 0; }
+          .breadcrumb span { padding: 0 9px; color: var(--line-strong); }
+          .breadcrumb b { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .mobile-menu { place-items: center; border: 0; background: transparent; color: var(--ink-2); width: 40px; height: 40px; margin-left: -8px; }
+          .content { max-width: 1500px; margin: auto; padding: 34px 38px 20px; }
+          .footer { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; padding: 28px 2px 8px; }
+
+          /* ---------- Page heading ---------- */
+          .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+          .page-heading h1 { font: 700 26px/1.2 var(--font-display); margin: 8px 0 6px; letter-spacing: -.6px; }
+          .page-heading p { margin: 0; color: var(--muted); font-size: 14px; max-width: 760px; }
+          .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 1.1px; color: var(--muted); }
+
+          /* ---------- Buttons ---------- */
+          .primary-btn, .secondary-btn { border-radius: 8px; padding: 10px 14px; min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 13px; text-decoration: none; transition: .15s; }
+          .primary-btn { background: var(--amber); color: #172235; border: 1px solid var(--amber); box-shadow: 0 4px 12px -4px #d99e00; }
+          .primary-btn:hover { background: var(--amber-hover); border-color: var(--amber-hover); }
+          .primary-btn.small { padding: 8px 12px; min-height: 36px; font-size: 13px; }
+          .secondary-btn { background: var(--card); color: var(--ink-2); border: 1px solid var(--line-strong); }
+          .secondary-btn:hover { border-color: #aebbd0; background: var(--hover); }
+          .secondary-btn.compact { padding: 7px 11px; min-height: 34px; font-size: 12px; }
+          .primary-btn:disabled, .secondary-btn:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
+          .text-link { color: var(--blue); font-size: 13px; font-weight: 600; text-decoration: none; }
+          .text-link:hover { text-decoration: underline; }
+          .chip { border: 1px solid var(--line-strong); background: var(--card); color: var(--ink-2); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; }
+          .chip:hover { border-color: #aebbd0; }
+          .chip.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+          /* Segmented filter (Unresolved / Resolved / All) */
+          .segmented { display: inline-flex; background: var(--soft); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; }
+          .segmented button { border: 0; background: transparent; color: var(--muted); border-radius: 7px; padding: 7px 14px; min-height: 34px; font-size: 13px; font-weight: 600; }
+          .segmented button:hover { color: var(--ink); }
+          .segmented button.on { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px #0b1b3322; }
+
+          .toolbar { display: flex; align-items: center; gap: 14px; margin-bottom: 15px; flex-wrap: wrap; }
+          .result-count { font-size: 12px; color: var(--muted); margin-right: auto; }
+
+          /* ---------- Metric cards and panels ---------- */
+          .metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 15px; margin-bottom: 18px; }
+          .metric-card, .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
+          .metric-card { padding: 17px 18px; }
+          .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+          .metric-icon { width: 33px; height: 33px; border-radius: 9px; display: grid; place-items: center; background: #edf3ff; color: var(--blue); flex-shrink: 0; }
+          .metric-icon.purple { background: #f3efff; color: var(--purple); }
+          .metric-icon.green { background: #eaf7f1; color: var(--green); }
+          .metric-icon.amber { background: #fff6e9; color: #d59636; }
+          .metric-icon.red { background: #fdecea; color: var(--red); }
+          @media (prefers-color-scheme: dark) {
+            .metric-icon { background: #1d3354; } .metric-icon.purple { background: #2c2748; }
+            .metric-icon.green { background: #14392f; } .metric-icon.amber { background: #3a2f17; } .metric-icon.red { background: #3b1f1d; }
+          }
+          .metric-card strong { display: block; font: 700 24px var(--font-display); letter-spacing: -.6px; margin: 12px 0 4px; }
+          .metric-card small { color: var(--muted); font-size: 12px; }
+
+          .panel { padding: 19px; }
+          .panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+          .panel-heading h3, .detail h3 { font: 700 15px var(--font-display); margin: 0 0 4px; }
+          .panel-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+          .pill { display: inline-flex; align-items: center; font-size: 11px; letter-spacing: .3px; font-weight: 700; color: var(--ink-2); background: var(--soft); border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
+          .pill.s-open { background: #edf3ff; color: #2b62c9; } .pill.s-triaged { background: #f3efff; color: #6f55c0; }
+          .pill.s-in_progress { background: #fff6e9; color: #a66a0a; } .pill.s-resolved { background: #eaf7f1; color: #0f7a58; }
+          .pill.s-referred { background: #eef1f5; color: #5a6679; }
+          .pill.p-critical { background: #fdecea; color: #b8372c; text-transform: capitalize; } .pill.p-high { background: #fdf0e6; color: #b85a13; text-transform: capitalize; }
+          .pill.p-medium { background: #fff6e9; color: #a66a0a; text-transform: capitalize; } .pill.p-low { background: #eaf7f1; color: #0f7a58; text-transform: capitalize; }
+          .pill.review { background: #fff1d6; color: #8a5a00; }
+          @media (prefers-color-scheme: dark) {
+            .pill.s-open { background: #1d3354; color: #9bbcff; } .pill.s-triaged { background: #2c2748; color: #c2b2f5; }
+            .pill.s-in_progress, .pill.p-medium, .pill.review { background: #3a2f17; color: #f0c36b; } .pill.s-resolved, .pill.p-low { background: #14392f; color: #6fdcb2; }
+            .pill.s-referred { background: #26324a; color: #b6c2d4; } .pill.p-critical { background: #3b1f1d; color: #ff9b91; } .pill.p-high { background: #3b2a1b; color: #ffb27a; }
+          }
+
+          /* ---------- Board: map + list ---------- */
+          .board { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
+          .map-panel { padding: 12px; }
+          .map-box { position: relative; z-index: 0; width: 100%; height: var(--h, 420px); border-radius: 9px; overflow: hidden; border: 1px solid var(--line); background: #e9eef5; }
+          .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 12px; color: var(--muted); padding: 11px 4px 2px; text-transform: capitalize; }
+          .legend span { display: inline-flex; align-items: center; gap: 6px; }
+          .legend .legend-note { margin-left: auto; text-transform: none; }
+          .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+          .dot.p-critical { background: var(--critical); } .dot.p-high { background: var(--high); } .dot.p-medium { background: var(--medium); } .dot.p-low { background: var(--low); }
+          .leaflet-tooltip.cf-tip { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; box-shadow: 0 6px 20px #0b1b3333; font-family: var(--font-body); white-space: normal; max-width: 240px; }
+          .cf-tip b, .cf-tip span, .cf-tip small { display: block; }
+          .cf-tip b { font-size: 13px; color: #172235; } .cf-tip span { font-size: 12px; color: #46546a; margin-top: 2px; } .cf-tip small { font-size: 12px; color: #2b62c9; margin-top: 2px; font-weight: 600; }
+
+          .staff-board { grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); }
+          .staff-board .issue-scroll { max-height: 78vh; }
+          .staff-detail { margin-top: 0; }
+          .issue-scroll { position: relative; display: grid; gap: 10px; max-height: 560px; overflow: auto; padding-right: 2px; align-content: start; }
+          .issue-card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 15px 14px 19px; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+          .issue-card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 4px; border-radius: 0 4px 4px 0; background: var(--low); }
+          .issue-card.critical::before { background: var(--critical); } .issue-card.high::before { background: var(--high); }
+          .issue-card.medium::before { background: var(--medium); } .issue-card.low::before { background: var(--low); }
+          .issue-card:hover { border-color: #aebbd0; }
+          .issue-card.sel { border-color: var(--blue); box-shadow: 0 0 0 3px #3978e822; }
+          .issue-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+          .issue-card h3 { font: 700 14px/1.35 var(--font-display); margin: 0; }
+          .issue-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; font-size: 12px; color: var(--muted); }
+          .issue-agency { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; font-size: 12px; color: var(--ink-2); font-weight: 600; }
+          .issue-counts { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+          .issue-card .secondary-btn { margin-top: 10px; }
+          .empty { min-height: 125px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--muted); gap: 8px; text-align: center; padding: 16px; }
+          .empty p { font-size: 13px; margin: 0; }
+
+          /* ---------- Agency tiles (admin) ---------- */
+          .agency-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+          .agency-tile { text-align: left; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 13px 14px; display: block; width: 100%; }
+          .agency-tile:hover { border-color: #aebbd0; }
+          .agency-tile.on { border-color: var(--blue); box-shadow: 0 0 0 3px #3978e822; }
+          .agency-name { display: block; font-weight: 700; font-size: 13px; line-height: 1.3; }
+          .agency-tile b { display: block; font: 700 24px var(--font-display); letter-spacing: -.5px; margin: 8px 0 2px; }
+          .agency-sub { display: block; font-size: 12px; color: var(--muted); }
+          .agencies { margin-bottom: 16px; }
+
+          /* ---------- Detail panel ---------- */
+          .detail { margin-top: 16px; padding: 22px; }
+          .detail-head h2 { font: 700 20px/1.3 var(--font-display); margin: 7px 0 0; letter-spacing: -.3px; }
+          .detail-head .issue-meta { margin-bottom: 4px; }
+          .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; margin-top: 18px; }
+          .detail h3 { margin: 20px 0 8px; } .detail-grid > div > h3:first-child { margin-top: 0; }
+          .detail p { margin: 0 0 8px; }
+          .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+          .action-row select { width: auto; }
+          .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+          .complaints { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+          .complaints li { border: 1px solid var(--line); border-radius: 10px; padding: 12px 13px; background: var(--soft); }
+          .complaints p { margin: 0 0 4px; }
+          .complaints .muted { font-size: 12px; }
+          .photo { display: block; max-width: 100%; border-radius: 8px; margin-top: 8px; }
+          .history { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line); display: grid; gap: 12px; }
+          .history li { position: relative; font-size: 13px; }
+          .history li::before { content: ""; position: absolute; left: -20px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+          .history time { display: block; color: var(--muted); font-size: 12px; margin-top: 3px; }
+          .history .note { margin-left: 6px; color: var(--ink-2); }
+          .table-scroll { overflow-x: auto; }
+          table { width: 100%; border-collapse: collapse; text-align: left; }
+          th { background: var(--soft); color: var(--muted); font-size: 11px; letter-spacing: .6px; font-weight: 700; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+          td { padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 13px; vertical-align: top; }
+          tbody tr:last-child td { border-bottom: 0; }
+
+          /* ---------- Forms ---------- */
+          .field { display: block; margin: 0 0 16px; }
+          .field > label, .field-label { display: block; color: var(--ink-2); font-size: 12px; font-weight: 600; margin-bottom: 7px; }
+          input, select, textarea { font: inherit; font-size: 14px; width: 100%; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--card); color: var(--ink); padding: 10px 12px; min-height: 40px; outline: none; }
+          input:focus, select:focus, textarea:focus { border-color: #7ca5ed; box-shadow: 0 0 0 3px #3978e822; }
+          input[type=file] { padding: 8px; }
+          textarea { min-height: 130px; resize: vertical; }
+          .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+          .report-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+          .report-foot { grid-column: 1 / -1; }
+          .loc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
+          .loc-hint { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
+          .msg { display: block; padding: 11px 13px; border-radius: 8px; margin: 12px 0; border: 1px solid var(--line); background: var(--soft); color: var(--ink-2); font-size: 13px; line-height: 1.5; }
+          .msg.ok { background: #eaf7f1; border-color: #bfe6d5; color: #0f7a58; } .msg.err { background: #fdecea; border-color: #f2c9c5; color: #b8372c; }
+          .msg.info { background: #f1f6ff; border-color: #cddcf7; color: #2b62c9; }
+          @media (prefers-color-scheme: dark) {
+            .msg.ok { background: #14392f; border-color: #1f5a47; color: #6fdcb2; } .msg.err { background: #3b1f1d; border-color: #5c2d29; color: #ff9b91; } .msg.info { background: #1d3354; border-color: #2c4a7a; color: #9bbcff; }
+          }
+          .auth-card { max-width: 400px; margin: 5vh auto 0; padding: 24px; }
+          .auth-card h2 { font: 700 21px var(--font-display); margin: 7px 0 18px; }
+          .auth-card .primary-btn { width: 100%; }
+          .toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--sidebar); color: #fff; padding: 11px 14px; border-radius: 10px; display: flex; gap: 12px; align-items: center; z-index: 1000; font-size: 13px; box-shadow: 0 10px 30px #0b1b3366; }
+
+          /* ---------- Responsive ---------- */
+          @media (max-width: 1100px) {
+            .board, .staff-board { grid-template-columns: 1fr; }
+            .issue-scroll, .staff-board .issue-scroll { max-height: 440px; }
+            .detail-grid { grid-template-columns: 1fr; gap: 6px; }
+          }
+          @media (max-width: 1000px) { .report-layout { grid-template-columns: 1fr; } }
+          @media (max-width: 760px) {
+            .sidebar { transform: translateX(-100%); transition: transform .2s; }
+            .sidebar.sidebar-open { transform: translateX(0); }
+            .mobile-close, .mobile-menu { display: grid; }
+            .scrim { display: block; position: fixed; inset: 0; background: #101b2b66; z-index: 15; }
+            .main { margin-left: 0; }
+            .topbar { height: 60px; padding: 0 16px; gap: 8px; }
+            .breadcrumb { margin-right: auto; }
+            .content { padding: 22px 15px 15px; }
+            .page-heading h1 { font-size: 22px; }
+            .page-heading p { font-size: 13px; }
+            .metrics-grid { grid-template-columns: 1fr 1fr; gap: 9px; }
+            .metric-card { padding: 13px; } .metric-top { font-size: 11px; }
+            .metric-icon { width: 28px; height: 28px; } .metric-card strong { font-size: 20px; margin: 10px 0 3px; }
+            .panel { padding: 15px; } .map-panel { padding: 8px; }
+            .map-box { height: min(var(--h, 420px), 340px); }
+            .legend .legend-note { margin-left: 0; width: 100%; }
+            .issue-scroll { max-height: none; overflow: visible; }
+            .form-grid { grid-template-columns: 1fr; }
+            .detail { padding: 16px; }
+            .toolbar { gap: 10px; }
+            .segmented { width: 100%; } .segmented button { flex: 1; }
+            .footer { display: block; line-height: 1.7; } .footer span { display: block; }
+            /* 16px inputs stop iOS Safari zooming the page on focus */
+            input, select, textarea { font-size: 16px; }
+            .agency-grid { grid-template-columns: 1fr 1fr; }
+          }
+          @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+          CF_FILE_END
+          echo "wrote src/app/globals.css"
+
+          # ---- src/app/layout.tsx
+          mkdir -p "src/app"
+          cat > "src/app/layout.tsx" <<'CF_FILE_END'
+          import type { Metadata, Viewport } from "next";
+          import { DM_Sans, Manrope } from "next/font/google";
+          import "./globals.css";
+          import AppShell from "@/components/AppShell";
+          import RegisterSW from "@/components/RegisterSW";
+
+          // Same two typefaces as Hevalx, but self-hosted by Next at build time instead of loaded from Google at runtime:
+          // no extra network request, no render-blocking @import, and the fonts are cached by the service worker for offline use.
+          const body = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm-sans", display: "swap" });
+          const display = Manrope({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-manrope", display: "swap" });
+
+          export const metadata: Metadata = {
+            title: "AlertGov: from citizen reports to actionable public intelligence",
+            description: "Report public-service problems in Kwara State and see what is being done about them.",
+            manifest: "/manifest.webmanifest",
+            icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
+            appleWebApp: { capable: true, title: "AlertGov" },
+          };
+
+          export const viewport: Viewport = { themeColor: "#111d30", width: "device-width", initialScale: 1 };
+
+          export default function RootLayout({ children }: { children: React.ReactNode }) {
+            return (
+              <html lang="en" className={`${body.variable} ${display.variable}`}>
+                <body>
+                  <AppShell>{children}</AppShell>
+                  <RegisterSW />
+                </body>
+              </html>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/app/layout.tsx"
+
+      # ---------------------------------------------------------------- 3/5  Shell and shared UI: sidebar, top bar, cards, pills, filters
+      - name: "3/5  Shell and shared UI: sidebar, top bar, cards, pills, filters"
+        run: |
+          set -euo pipefail
+
+          # ---- src/components/AppShell.tsx
+          mkdir -p "src/components"
+          cat > "src/components/AppShell.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useEffect, useState } from "react";
+          import Link from "next/link";
+          import { usePathname } from "next/navigation";
+          import { Building2, FilePlus2, Info, Map as MapIcon, MapPinned, Menu, Plus, X } from "lucide-react";
+
+          const NAV = [
+            { group: "PUBLIC", items: [
+              { href: "/", label: "Public issues", icon: MapIcon, also: [] as string[] },
+              { href: "/report", label: "Report a problem", icon: FilePlus2, also: [] as string[] },
+            ] },
+            { group: "STAFF", items: [
+              { href: "/dept", label: "Department", icon: Building2, also: ["/admin", "/triage"] },
+            ] },
+          ];
+
+          const TITLES: Record<string, string> = {
+            "/": "Public issues", "/report": "Report a problem", "/dept": "Department dashboard", "/admin": "Admin", "/triage": "Triage queue",
+          };
+
+          /** The frame around every page: dark sidebar, sticky top bar with breadcrumb, content area. Same structure as Hevalx. */
+          export default function AppShell({ children }: { children: React.ReactNode }) {
+            const pathname = usePathname() || "/";
+            const [open, setOpen] = useState(false);
+
+            useEffect(() => { setOpen(false); }, [pathname]);
+            useEffect(() => {
+              if (!open) return;
+              const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+              window.addEventListener("keydown", esc);
+              return () => window.removeEventListener("keydown", esc);
+            }, [open]);
+
+            const isActive = (href: string, also: string[]) =>
+              pathname === href || (href !== "/" && pathname.startsWith(href)) || also.some((p) => pathname.startsWith(p));
+            const section = pathname === "/" || pathname.startsWith("/report") ? "Public" : "Staff";
+            const title = TITLES[pathname] ?? "AlertGov";
+
+            return (
+              <div className="shell">
+                <a className="skip" href="#main">Skip to content</a>
+                <aside className={`sidebar${open ? " sidebar-open" : ""}`} aria-label="Sidebar">
+                  <div className="sidebar-head">
+                    <Link href="/" className="brand">
+                      <div className="brand-mark"><MapPinned size={21} aria-hidden /></div>
+                      <div><b>AlertGov</b><span>CITIZEN REPORTS &amp;<br />PUBLIC SERVICE</span></div>
+                    </Link>
+                    <button type="button" className="mobile-close" onClick={() => setOpen(false)} aria-label="Close menu"><X size={18} /></button>
+                  </div>
+                  {NAV.map((g) => (
+                    <div key={g.group}>
+                      <div className="nav-label">{g.group}</div>
+                      <nav aria-label={g.group === "PUBLIC" ? "Main" : "Staff"}>
+                        {g.items.map(({ href, label, icon: Icon, also }) => {
+                          const on = isActive(href, also);
+                          return (
+                            <Link key={href} href={href} className={`nav-item${on ? " active" : ""}`} aria-current={on ? "page" : undefined}>
+                              <Icon size={18} aria-hidden /><span>{label}</span>
+                            </Link>
+                          );
+                        })}
+                      </nav>
+                    </div>
+                  ))}
+                  <div className="sidebar-bottom">
+                    <div className="demo-card">
+                      <div className="demo-icon"><Info size={17} aria-hidden /></div>
+                      <b>Demo data</b>
+                      <p>AlertGov is not connected to any government system. Routing shown here is simulated.</p>
+                    </div>
+                  </div>
+                </aside>
+                {open && <div className="scrim" onClick={() => setOpen(false)} />}
+                <div className="main">
+                  <header className="topbar">
+                    <button type="button" className="mobile-menu" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu size={20} /></button>
+                    <div className="breadcrumb">{section} <span>/</span> <b>{title}</b></div>
+                    {pathname !== "/report" && <Link href="/report" className="primary-btn small"><Plus size={16} aria-hidden /> Report a problem</Link>}
+                  </header>
+                  <main id="main" className="content">
+                    {children}
+                    <div className="footer">© {new Date().getFullYear()} AlertGov <span>Demo data only. Reports are grouped and routed by rules and AI, then checked by people.</span></div>
+                  </main>
+                </div>
+              </div>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/components/AppShell.tsx"
+
+          # ---- src/components/ui.tsx
+          mkdir -p "src/components"
+          cat > "src/components/ui.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useEffect, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+          import { Building2, Inbox, type LucideIcon } from "lucide-react";
+          import { CATEGORY_LABELS, STATUS_LABELS, type Cluster, type Status } from "@/lib/types";
+
+          /** Small building blocks shared by the public, staff and admin screens, so they all look the same. */
+
+          export type RepRow = { id: string; description: string; landmark: string | null; language: string | null; image_path: string | null; created_at: string; url?: string };
+          export type Hist = { id: number; to_status: Status; note: string | null; created_at: string };
+
+          export function Metric({ label, value, sub, icon: Icon, tone = "blue" }: {
+            label: string; value: ReactNode; sub: string; icon: LucideIcon; tone?: "blue" | "green" | "amber" | "red" | "purple";
+          }) {
+            return (
+              <div className="metric-card">
+                <div className="metric-top"><span>{label}</span><div className={`metric-icon ${tone}`}><Icon size={17} aria-hidden /></div></div>
+                <strong>{value}</strong>
+                <small>{sub}</small>
+              </div>
+            );
+          }
+
+          export function StatusPill({ status }: { status: Status }) {
+            return <span className={`pill s-${status}`}>{STATUS_LABELS[status]}</span>;
+          }
+
+          export function PriorityPill({ level }: { level: Cluster["priority_level"] }) {
+            return <span className={`pill p-${level}`}>{level}</span>;
+          }
+
+          export function Segmented<T extends string>({ value, options, onChange, label }: {
+            value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string;
+          }) {
+            return (
+              <div className="segmented" role="group" aria-label={label}>
+                {options.map((o) => (
+                  <button key={o.id} type="button" className={value === o.id ? "on" : ""} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+            );
+          }
+
+          export function Empty({ icon: Icon = Inbox, children }: { icon?: LucideIcon; children: ReactNode }) {
+            return <div className="empty"><Icon size={24} aria-hidden /><p>{children}</p></div>;
+          }
+
+          const LEVELS = ["critical", "high", "medium", "low"] as const;
+          export function MapLegend() {
+            return (
+              <div className="legend" aria-label="Map key">
+                {LEVELS.map((l) => <span key={l}><i className={`dot p-${l}`} />{l}</span>)}
+                <span className="legend-note">Bigger dot = more reports</span>
+              </div>
+            );
+          }
+
+          export function MapSkeleton({ height }: { height: number }) {
+            return <div className="map-box" style={{ ["--h" as string]: `${height}px` }} aria-hidden />;
+          }
+
+          /** One issue in a list. `showReview` is for staff screens only: the public never sees internal triage flags. */
+          export function IssueCard({ issue, selected, onSelect, agency, showReview = false, children }: {
+            issue: Cluster; selected: boolean; onSelect: () => void; agency?: string; showReview?: boolean; children?: ReactNode;
+          }) {
+            const key = (e: KeyboardEvent) => {
+              // only react to keys pressed on the card itself, not on a button inside it
+              if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onSelect(); }
+            };
+            return (
+              <article id={`issue-${issue.id}`} className={`issue-card ${issue.priority_level}${selected ? " sel" : ""}`}
+                onClick={onSelect} onKeyDown={key} tabIndex={0} aria-current={selected || undefined}>
+                <div className="issue-top"><h3>{issue.title}</h3><PriorityPill level={issue.priority_level} /></div>
+                <div className="issue-meta">
+                  <StatusPill status={issue.status} />
+                  <span>{CATEGORY_LABELS[issue.category]}</span>
+                  {issue.lga && <span>{issue.lga}</span>}
+                  {showReview && issue.needs_review && <span className="pill review">Needs review</span>}
+                </div>
+                {agency && <p className="issue-agency"><Building2 size={14} aria-hidden /> {agency}</p>}
+                {children}
+              </article>
+            );
+          }
+
+          /** When a pin on the map is picked, bring its card into view inside the list, without scrolling the whole page. */
+          export function useRevealInList(box: RefObject<HTMLElement | null>, id: string | null) {
+            useEffect(() => {
+              const list = box.current;
+              const card = id ? document.getElementById(`issue-${id}`) : null;
+              if (!list || !card || !list.contains(card)) return;
+              const top = card.offsetTop, bottom = top + card.offsetHeight;
+              if (top < list.scrollTop || bottom > list.scrollTop + list.clientHeight) list.scrollTo({ top: Math.max(0, top - 8), behavior: "smooth" });
+            }, [box, id]);
+          }
+
+          export function Complaints({ reports }: { reports: RepRow[] }) {
+            if (!reports.length) return <p className="muted">Loading complaints…</p>;
+            return (
+              <ul className="complaints">
+                {reports.map((r) => (
+                  <li key={r.id}>
+                    <p>{r.description}</p>
+                    <span className="muted">{r.landmark ?? "No landmark"} · {r.language ?? "?"} · {new Date(r.created_at).toLocaleDateString()}</span>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {r.url && <img className="photo" src={r.url} alt="Complaint photo" />}
+                  </li>
+                ))}
+              </ul>
+            );
+          }
+
+          export function HistoryList({ history }: { history: Hist[] }) {
+            if (!history.length) return <p className="muted">No changes yet.</p>;
+            return (
+              <ol className="history">
+                {history.map((h) => (
+                  <li key={h.id}>
+                    <StatusPill status={h.to_status} />{h.note && <span className="note">{h.note}</span>}
+                    <time dateTime={h.created_at}>{new Date(h.created_at).toLocaleString()}</time>
+                  </li>
+                ))}
+              </ol>
+            );
+          }
+
+          export function SignInCard({ eyebrow, title, idPrefix, email, password, onEmail, onPassword, onSubmit, error }: {
+            eyebrow: string; title: string; idPrefix: string; email: string; password: string;
+            onEmail: (v: string) => void; onPassword: (v: string) => void; onSubmit: (e: React.FormEvent) => void; error: string | null;
+          }) {
+            return (
+              <form onSubmit={onSubmit} className="panel auth-card">
+                <span className="eyebrow">{eyebrow}</span>
+                <h2>{title}</h2>
+                <div className="field"><label htmlFor={`${idPrefix}e`}>Email</label><input id={`${idPrefix}e`} type="email" value={email} onChange={(e) => onEmail(e.target.value)} autoComplete="username" /></div>
+                <div className="field"><label htmlFor={`${idPrefix}p`}>Password</label><input id={`${idPrefix}p`} type="password" value={password} onChange={(e) => onPassword(e.target.value)} autoComplete="current-password" /></div>
+                {error && <p className="msg err">{error}</p>}
+                <button className="primary-btn" type="submit">Sign in</button>
+              </form>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/components/ui.tsx"
+
+      # ---------------------------------------------------------------- 4/5  Map and boards: map, public issues, admin, staff, report form
+      - name: "4/5  Map and boards: map, public issues, admin, staff, report form"
+        run: |
+          set -euo pipefail
+
+          # ---- src/components/MapView.tsx
+          mkdir -p "src/components"
+          cat > "src/components/MapView.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useEffect, useRef } from "react";
+          import L from "leaflet";
+          import "leaflet/dist/leaflet.css";
+          import { ILORIN_CENTER } from "@/lib/types";
+
+          export type Pt = { id: string; lat: number; lng: number; label: string; count: number; level: string; agency?: string };
+
+          // Same colours as the priority pills and map key in globals.css.
+          const COLORS: Record<string, string> = { critical: "#d64a3d", high: "#e0782b", medium: "#d59636", low: "#15966b" };
+
+          type Props = {
+            points?: Pt[];
+            pin?: { lat: number; lng: number } | null;
+            onPick?: (p: { lat: number; lng: number }) => void;
+            onSelect?: (id: string) => void;
+            selectedId?: string | null;
+            height?: number;
+          };
+
+          const baseStyle = (p: Pt): L.CircleMarkerOptions => ({
+            radius: 8 + Math.min(p.count, 10) * 1.5,
+            color: "#fff",
+            weight: 2,
+            fillColor: COLORS[p.level] ?? COLORS.low,
+            fillOpacity: 0.9,
+          });
+
+          /** Built from DOM nodes with textContent, never an HTML string: titles come from citizen text, so they must not be able to inject markup. */
+          function tip(p: Pt): HTMLElement {
+            const el = document.createElement("div");
+            const b = document.createElement("b"); b.textContent = p.label;
+            const n = document.createElement("span"); n.textContent = `${p.count} report${p.count === 1 ? "" : "s"}`;
+            el.append(b, n);
+            if (p.agency) { const a = document.createElement("small"); a.textContent = p.agency; el.append(a); }
+            return el;
+          }
+
+          export default function MapView({ points = [], pin = null, onPick, onSelect, selectedId = null, height = 420 }: Props) {
+            const el = useRef<HTMLDivElement>(null);
+            const map = useRef<L.Map | null>(null);
+            const markers = useRef<L.LayerGroup | null>(null);
+            const byId = useRef(new Map<string, { marker: L.CircleMarker; pt: Pt }>());
+            const pinLayer = useRef<L.CircleMarker | null>(null);
+            const pick = useRef(onPick);
+            const select = useRef(onSelect);
+            pick.current = onPick;
+            select.current = onSelect;
+
+            useEffect(() => {
+              if (!el.current || map.current) return;
+              const m = L.map(el.current).setView([ILORIN_CENTER.lat, ILORIN_CENTER.lng], 12);
+              L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                maxZoom: 19,
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+              }).addTo(m);
+              markers.current = L.layerGroup().addTo(m);
+              m.on("click", (e) => pick.current?.({ lat: e.latlng.lat, lng: e.latlng.lng }));
+              map.current = m;
+              // The map sits in a responsive layout: tell Leaflet whenever its box changes size, or tiles go grey.
+              const ro = new ResizeObserver(() => m.invalidateSize());
+              ro.observe(el.current);
+              return () => {
+                ro.disconnect();
+                m.remove();
+                map.current = null;
+                markers.current = null;
+              };
+            }, []);
+
+            useEffect(() => {
+              const layer = markers.current;
+              if (!layer) return;
+              layer.clearLayers();
+              byId.current.clear();
+              for (const p of points) {
+                const c = L.circleMarker([p.lat, p.lng], baseStyle(p));
+                c.bindTooltip(tip(p), { className: "cf-tip", direction: "top" });
+                c.on("click", () => select.current?.(p.id));
+                layer.addLayer(c);
+                byId.current.set(p.id, { marker: c, pt: p });
+              }
+              if (points.length && !onPick) {
+                map.current?.fitBounds(L.latLngBounds(points.map((p) => [p.lat, p.lng] as [number, number])).pad(0.3), { maxZoom: 15 });
+              }
+            }, [points, onPick]);
+
+            // Ring the picked issue (restyled whenever the points are rebuilt too) ...
+            useEffect(() => {
+              byId.current.forEach(({ marker, pt }, id) => {
+                if (id === selectedId) { marker.setStyle({ color: "#172235", weight: 4 }); marker.bringToFront(); }
+                else marker.setStyle(baseStyle(pt));
+              });
+            }, [selectedId, points]);
+
+            // ... but only move the map when the choice itself changes, so changing a filter still fits all pins.
+            useEffect(() => {
+              const hit = selectedId ? byId.current.get(selectedId) : null;
+              if (hit && map.current) map.current.setView(hit.marker.getLatLng(), Math.max(map.current.getZoom(), 14), { animate: true });
+            }, [selectedId]);
+
+            useEffect(() => {
+              pinLayer.current?.remove();
+              pinLayer.current = null;
+              if (pin && map.current) {
+                pinLayer.current = L.circleMarker([pin.lat, pin.lng], { radius: 10, color: "#172235", weight: 3, fillColor: "#fff", fillOpacity: 1 }).addTo(map.current);
+                map.current.setView([pin.lat, pin.lng], Math.max(map.current.getZoom(), 15));
+              }
+            }, [pin]);
+
+            return <div ref={el} className="map-box" style={{ ["--h" as string]: `${height}px` }} role="application" aria-label="Map" />;
+          }
+          CF_FILE_END
+          echo "wrote src/components/MapView.tsx"
+
+          # ---- src/components/IssuesBoard.tsx
+          mkdir -p "src/components"
+          cat > "src/components/IssuesBoard.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useEffect, useMemo, useRef, useState } from "react";
+          import dynamic from "next/dynamic";
+          import Link from "next/link";
+          import { CheckCircle2, CircleAlert, Inbox, Layers } from "lucide-react";
+          import { getBrowserClient } from "@/lib/browser";
+          import { CLUSTER_COLS, type Cluster } from "@/lib/types";
+          import { Empty, IssueCard, MapLegend, MapSkeleton, Metric, Segmented, useRevealInList } from "./ui";
+
+          const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <MapSkeleton height={520} /> });
+          type Filter = "all" | "unresolved" | "resolved";
+
+          export default function IssuesBoard() {
+            const [issues, setIssues] = useState<Cluster[]>([]);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState<string | null>(null);
+            const [filter, setFilter] = useState<Filter>("unresolved");
+            const [selected, setSelected] = useState<string | null>(null);
+            const [done, setDone] = useState<Record<string, boolean>>({});
+            const listRef = useRef<HTMLDivElement>(null);
+            useRevealInList(listRef, selected);
+
+            useEffect(() => {
+              getBrowserClient()
+                .from("clusters")
+                .select(CLUSTER_COLS)
+                .order("priority_score", { ascending: false })
+                .limit(300)
+                .then(({ data, error }) => {
+                  if (error) setError(`Could not load issues: ${error.message}`);
+                  else setIssues((data ?? []) as Cluster[]);
+                  setLoading(false);
+                });
+              try {
+                const d: Record<string, boolean> = {};
+                for (let i = 0; i < localStorage.length; i++) {
+                  const k = localStorage.key(i);
+                  if (k?.startsWith("affected:")) d[k.slice(9)] = true;
+                }
+                setDone(d);
+              } catch { /* storage unavailable */ }
+            }, []);
+
+            // Unresolved is the default view, so an issue that gets resolved drops off the map. It stays in the Resolved record.
+            const shown = useMemo(
+              () => issues.filter((i) => (filter === "all" ? true : filter === "resolved" ? i.status === "resolved" : i.status !== "resolved")),
+              [issues, filter],
+            );
+            const points = useMemo(
+              () => shown.map((i) => ({ id: i.id, lat: i.lat, lng: i.lng, label: i.title, count: i.report_count, level: i.priority_level })),
+              [shown],
+            );
+            const totalReports = issues.reduce((s, i) => s + i.report_count, 0);
+            const open = issues.filter((i) => i.status !== "resolved").length;
+            const resolved = issues.length - open;
+
+            async function affected(id: string) {
+              const res = await fetch(`/api/issues/${id}/affected`, { method: "POST" });
+              if (!res.ok) return;
+              try { localStorage.setItem(`affected:${id}`, "1"); } catch { /* ignore */ }
+              setDone((d) => ({ ...d, [id]: true }));
+              setIssues((l) => l.map((i) => (i.id === id ? { ...i, affected_count: i.affected_count + 1 } : i)));
+            }
+
+            return (
+              <>
+                <section className="metrics-grid" aria-label="Summary">
+                  <Metric label="Unresolved issues" value={open} sub="still waiting for action" icon={CircleAlert} tone="amber" />
+                  <Metric label="Reports received" value={totalReports} sub="sent in by citizens" icon={Inbox} tone="blue" />
+                  <Metric label="Reports per issue" value={issues.length ? (totalReports / issues.length).toFixed(1) : "0"} sub="after similar reports are grouped" icon={Layers} tone="purple" />
+                  <Metric label="Resolved" value={resolved} sub="kept as a public record" icon={CheckCircle2} tone="green" />
+                </section>
+
+                <div className="toolbar">
+                  <Segmented<Filter> label="Show issues" value={filter} onChange={setFilter}
+                    options={[{ id: "unresolved", label: "Unresolved" }, { id: "resolved", label: "Resolved" }, { id: "all", label: "All" }]} />
+                  <span className="result-count">{shown.length} issue{shown.length === 1 ? "" : "s"} shown</span>
+                </div>
+
+                {error && <p className="msg err">{error}</p>}
+                <div className="board">
+                  <section className="panel map-panel" aria-label="Issue map">
+                    <MapView points={points} onSelect={setSelected} selectedId={selected} height={520} />
+                    <MapLegend />
+                  </section>
+                  <div className="issue-scroll" ref={listRef}>
+                    {loading && <p className="muted">Loading issues…</p>}
+                    {!loading && !shown.length && (
+                      <div className="panel"><Empty>No issues here yet. Be the first to <Link className="text-link" href="/report">report a problem</Link>.</Empty></div>
+                    )}
+                    {shown.map((i) => (
+                      <IssueCard key={i.id} issue={i} selected={selected === i.id} onSelect={() => setSelected(i.id)}>
+                        <p className="issue-counts">
+                          {i.report_count} report{i.report_count === 1 ? "" : "s"} · {i.affected_count} also affected
+                          {i.status === "resolved" && ` · resolved ${new Date(i.updated_at).toLocaleDateString()}`}
+                        </p>
+                        {i.status !== "resolved" && (
+                          <button type="button" className="secondary-btn compact" disabled={done[i.id]} onClick={(e) => { e.stopPropagation(); affected(i.id); }}>
+                            {done[i.id] ? "Thanks, counted" : "I'm affected too"}
+                          </button>
+                        )}
+                      </IssueCard>
+                    ))}
+                  </div>
+                </div>
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/components/IssuesBoard.tsx"
+
+          # ---- src/components/AdminBoard.tsx
+          mkdir -p "src/components"
+          cat > "src/components/AdminBoard.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+          import dynamic from "next/dynamic";
+          import Link from "next/link";
+          import type { Session } from "@supabase/supabase-js";
+          import { Building2, CheckCircle2, CircleAlert, Inbox } from "lucide-react";
+          import { getBrowserClient } from "@/lib/browser";
+          import { CATEGORY_LABELS, CLUSTER_COLS, type Cluster } from "@/lib/types";
+          import {
+            Complaints, Empty, HistoryList, IssueCard, MapLegend, MapSkeleton, Metric, PriorityPill, Segmented, SignInCard, StatusPill, useRevealInList,
+            type Hist, type RepRow,
+          } from "./ui";
+
+          const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <MapSkeleton height={520} /> });
+
+          type Profile = { role: "officer" | "triage_admin"; agency_code: string | null };
+          type Agency = { code: string; name: string };
+          type Filter = "unresolved" | "resolved" | "all";
+          type Scope = "all" | "none" | string; // "all", "none" (no agency yet) or an agency code
+
+          function AgencyTile({ name, unresolved, complaints, urgent, resolved, on, onClick }: {
+            name: string; unresolved: number; complaints: number; urgent: number; resolved: number; on: boolean; onClick: () => void;
+          }) {
+            return (
+              <button type="button" className={`agency-tile${on ? " on" : ""}`} aria-pressed={on} onClick={onClick}>
+                <span className="agency-name">{name}</span>
+                <b>{unresolved}</b>
+                <span className="agency-sub">unresolved · {complaints} complaint{complaints === 1 ? "" : "s"}</span>
+                <span className="agency-sub">{urgent} urgent · {resolved} resolved</span>
+              </button>
+            );
+          }
+
+          export default function AdminBoard() {
+            const sb = getBrowserClient();
+            const detailRef = useRef<HTMLDivElement>(null);
+            const listRef = useRef<HTMLDivElement>(null);
+            const [session, setSession] = useState<Session | null | undefined>(undefined);
+            const [profile, setProfile] = useState<Profile | null | undefined>(undefined);
+            const [agencies, setAgencies] = useState<Agency[]>([]);
+            const [issues, setIssues] = useState<Cluster[]>([]);
+            const [loadError, setLoadError] = useState<string | null>(null);
+            const [scope, setScope] = useState<Scope>("all");
+            const [filter, setFilter] = useState<Filter>("unresolved");
+            const [selId, setSelId] = useState<string | null>(null);
+            const [reports, setReports] = useState<RepRow[]>([]);
+            const [history, setHistory] = useState<Hist[]>([]);
+            const [note, setNote] = useState("");
+            const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+            const [busy, setBusy] = useState(false);
+            const [email, setEmail] = useState("");
+            const [password, setPassword] = useState("");
+            const [loginMsg, setLoginMsg] = useState<string | null>(null);
+            useRevealInList(listRef, selId);
+
+            useEffect(() => {
+              sb.auth.getSession().then(({ data }) => setSession(data.session));
+              const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
+              return () => data.subscription.unsubscribe();
+            }, [sb]);
+
+            const loadAll = useCallback(async () => {
+              const [c, a] = await Promise.all([
+                sb.from("clusters").select(CLUSTER_COLS).order("priority_score", { ascending: false }).limit(300),
+                sb.from("agencies").select("code,name").order("name"),
+              ]);
+              if (c.error || a.error) setLoadError(`Could not load data: ${(c.error ?? a.error)!.message}`);
+              else setLoadError(null);
+              setIssues((c.data ?? []) as Cluster[]);
+              setAgencies((a.data ?? []) as Agency[]);
+            }, [sb]);
+
+            useEffect(() => {
+              if (!session) { setProfile(undefined); return; }
+              (async () => {
+                const { data: p } = await sb.from("profiles").select("role,agency_code").maybeSingle();
+                setProfile((p as Profile | null) ?? null);
+                if (p && (p as Profile).role === "triage_admin") await loadAll();
+              })();
+            }, [session, sb, loadAll]);
+
+            // Per-agency totals, computed from the loaded issues.
+            const stats = useMemo(() => {
+              const blank = () => ({ unresolved: 0, resolved: 0, complaints: 0, urgent: 0 });
+              const byCode = new Map<string, ReturnType<typeof blank>>();
+              const none = blank();
+              for (const i of issues) {
+                const s = i.agency_code ? (byCode.get(i.agency_code) ?? byCode.set(i.agency_code, blank()).get(i.agency_code)!) : none;
+                s.complaints += i.report_count;
+                if (i.status === "resolved") s.resolved += 1;
+                else {
+                  s.unresolved += 1;
+                  if (i.priority_level === "critical" || i.priority_level === "high") s.urgent += 1;
+                }
+              }
+              const rows = agencies.map((a) => ({ code: a.code, name: a.name, ...(byCode.get(a.code) ?? blank()) }));
+              return { rows, none };
+            }, [issues, agencies]);
+
+            const agencyName = useCallback((code: string | null) => (code ? agencies.find((a) => a.code === code)?.name ?? code : "No agency yet"), [agencies]);
+
+            const shown = useMemo(
+              () =>
+                issues.filter((i) => {
+                  if (scope === "none" ? i.agency_code : scope !== "all" && i.agency_code !== scope) return false;
+                  return filter === "all" ? true : filter === "resolved" ? i.status === "resolved" : i.status !== "resolved";
+                }),
+              [issues, scope, filter],
+            );
+            // Each pin carries the agency the AI routed it to, so the map answers "where" and "who" together.
+            const points = useMemo(
+              () => shown.map((i) => ({ id: i.id, lat: i.lat, lng: i.lng, label: i.title, count: i.report_count, level: i.priority_level, agency: agencyName(i.agency_code) })),
+              [shown, agencyName],
+            );
+            const sel = issues.find((i) => i.id === selId) ?? null;
+
+            const openIssue = useCallback(async (id: string) => {
+              setSelId(id); setNote(""); setMsg(null); setReports([]); setHistory([]);
+              setTimeout(() => detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+              const { data: r } = await sb.rpc("cluster_reports", { p_cluster: id });
+              const rows = (r ?? []) as RepRow[];
+              for (const row of rows) {
+                if (row.image_path) {
+                  const { data: s } = await sb.storage.from("report-images").createSignedUrl(row.image_path, 300);
+                  row.url = s?.signedUrl;
+                }
+              }
+              setReports(rows);
+              const { data: h } = await sb.from("status_history").select("id,to_status,note,created_at").eq("cluster_id", id).order("created_at", { ascending: false });
+              setHistory((h ?? []) as Hist[]);
+            }, [sb]);
+
+            async function act(fn: "set_issue_status" | "reassign_issue", args: Record<string, unknown>, done: string) {
+              if (!sel || busy) return;
+              setBusy(true);
+              const { error } = await sb.rpc(fn, { p_cluster: sel.id, ...args });
+              if (error) setMsg({ ok: false, text: error.message });
+              else {
+                await loadAll();
+                await openIssue(sel.id);
+                setMsg({ ok: true, text: done });
+              }
+              setBusy(false);
+            }
+
+            async function login(e: React.FormEvent) {
+              e.preventDefault();
+              const { error } = await sb.auth.signInWithPassword({ email, password });
+              setLoginMsg(error ? `Sign-in failed: ${error.message}` : null);
+            }
+
+            if (session === undefined) return <p className="muted">Loading…</p>;
+            if (!session) {
+              return <SignInCard eyebrow="ADMIN" title="Sign in" idPrefix="a" email={email} password={password} onEmail={setEmail} onPassword={setPassword} onSubmit={login} error={loginMsg} />;
+            }
+            if (profile === undefined) return <p className="muted">Loading…</p>;
+            if (!profile) return <p className="msg err">Your account is not linked to a department yet. Ask an AlertGov admin to add you.</p>;
+            if (profile.role !== "triage_admin") {
+              return (
+                <>
+                  <p className="msg err">This page is for admins only. Officers use the <Link className="text-link" href="/dept">department dashboard</Link>.</p>
+                  <button type="button" className="secondary-btn" onClick={() => sb.auth.signOut()}>Sign out</button>
+                </>
+              );
+            }
+
+            const totalUnresolved = issues.filter((i) => i.status !== "resolved").length;
+            const totalComplaints = issues.reduce((s, i) => s + i.report_count, 0);
+            const totalUrgent = issues.filter((i) => i.status !== "resolved" && (i.priority_level === "critical" || i.priority_level === "high")).length;
+            const noneStats = stats.none;
+
+            return (
+              <>
+                <div className="toolbar">
+                  <span className="result-count">Signed in as admin</span>
+                  <Link className="text-link" href="/dept">Department view</Link>
+                  <Link className="text-link" href="/triage">Triage queue</Link>
+                  <button type="button" className="secondary-btn compact" onClick={() => sb.auth.signOut()}>Sign out</button>
+                </div>
+
+                <section className="metrics-grid" aria-label="Summary">
+                  <Metric label="Unresolved issues" value={totalUnresolved} sub={`${totalUrgent} urgent`} icon={CircleAlert} tone="amber" />
+                  <Metric label="Complaints received" value={totalComplaints} sub="across all agencies" icon={Inbox} tone="blue" />
+                  <Metric label="Resolved" value={issues.length - totalUnresolved} sub="closed and on record" icon={CheckCircle2} tone="green" />
+                </section>
+
+                {loadError && <p className="msg err">{loadError}</p>}
+
+                <section className="panel agencies">
+                  <div className="panel-heading"><div><h3>Agencies</h3><p>Pick an agency to filter the map and the list.</p></div></div>
+                  <div className="agency-grid" role="group" aria-label="Choose an agency">
+                    <AgencyTile name="All agencies" unresolved={totalUnresolved} complaints={totalComplaints} urgent={totalUrgent} resolved={issues.length - totalUnresolved} on={scope === "all"} onClick={() => setScope("all")} />
+                    {stats.rows.map((r) => (
+                      <AgencyTile key={r.code} name={r.name} unresolved={r.unresolved} complaints={r.complaints} urgent={r.urgent} resolved={r.resolved} on={scope === r.code} onClick={() => setScope(r.code)} />
+                    ))}
+                    {(noneStats.unresolved + noneStats.resolved > 0) && (
+                      <AgencyTile name="No agency yet" unresolved={noneStats.unresolved} complaints={noneStats.complaints} urgent={noneStats.urgent} resolved={noneStats.resolved} on={scope === "none"} onClick={() => setScope("none")} />
+                    )}
+                  </div>
+                </section>
+
+                <div className="toolbar">
+                  <Segmented<Filter> label="Show issues" value={filter} onChange={setFilter}
+                    options={[{ id: "unresolved", label: "Unresolved" }, { id: "resolved", label: "Resolved" }, { id: "all", label: "All" }]} />
+                  <span className="result-count">{shown.length} issue{shown.length === 1 ? "" : "s"} shown</span>
+                </div>
+
+                <div className="board">
+                  <section className="panel map-panel" aria-label="Issue map">
+                    <MapView points={points} onSelect={openIssue} selectedId={selId} height={520} />
+                    <MapLegend />
+                  </section>
+                  <div className="issue-scroll" ref={listRef}>
+                    {!shown.length && <div className="panel"><Empty>No issues here.</Empty></div>}
+                    {shown.map((i) => (
+                      <IssueCard key={i.id} issue={i} selected={selId === i.id} onSelect={() => openIssue(i.id)} agency={agencyName(i.agency_code)} showReview>
+                        <p className="issue-counts">{i.report_count} complaint{i.report_count === 1 ? "" : "s"}</p>
+                      </IssueCard>
+                    ))}
+                  </div>
+                </div>
+
+                <div ref={detailRef}>
+                  {sel && (
+                    <section className="panel detail" aria-label="Issue detail">
+                      <div className="detail-head">
+                        <span className="eyebrow">ISSUE</span>
+                        <h2>{sel.title}</h2>
+                        <div className="issue-meta">
+                          <StatusPill status={sel.status} />
+                          <PriorityPill level={sel.priority_level} />
+                          <span>{CATEGORY_LABELS[sel.category]}</span>
+                          <span>{sel.lga ?? "LGA unknown"}</span>
+                        </div>
+                      </div>
+
+                      <div className="detail-grid">
+                        <div>
+                          <h3>Summary</h3>
+                          <p>{sel.summary}</p>
+
+                          <h3>Routed to</h3>
+                          <p className="issue-agency"><Building2 size={14} aria-hidden /> {agencyName(sel.agency_code)}</p>
+                          {sel.routing_rationale && (
+                            <p className="muted">
+                              {sel.routing_rationale}
+                              {sel.routing_confidence != null && ` (confidence ${Math.round(sel.routing_confidence * 100)}%)`}
+                            </p>
+                          )}
+                          {sel.jurisdiction_uncertain && <p><span className="pill review">Jurisdiction uncertain</span></p>}
+
+                          <h3>Action</h3>
+                          <div className="field">
+                            <label htmlFor="an">Note (optional)</label>
+                            <input id="an" value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. Cleared by the sanitation team" />
+                          </div>
+                          <div className="action-row">
+                            {sel.status !== "resolved" ? (
+                              <button type="button" className="primary-btn" disabled={busy} onClick={() => act("set_issue_status", { p_status: "resolved", p_note: note || null }, "Marked as resolved.")}>
+                                Mark as resolved
+                              </button>
+                            ) : (
+                              <button type="button" className="secondary-btn" disabled={busy} onClick={() => act("set_issue_status", { p_status: "open", p_note: note || "Reopened" }, "Reopened.")}>
+                                Reopen
+                              </button>
+                            )}
+                            <select aria-label="Reassign to agency" value="" disabled={busy}
+                              onChange={(e) => e.target.value && act("reassign_issue", { p_agency: e.target.value, p_note: note || null }, "Reassigned.")}>
+                              <option value="">Reassign to…</option>
+                              {agencies.filter((a) => a.code !== sel.agency_code).map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}
+                            </select>
+                          </div>
+                          {msg && <p className={`msg ${msg.ok ? "ok" : "err"}`} role="status">{msg.text}</p>}
+
+                          <h3>History</h3>
+                          <HistoryList history={history} />
+                        </div>
+
+                        <div>
+                          <h3>Complaints in this issue ({sel.report_count})</h3>
+                          <Complaints reports={reports} />
+                        </div>
+                      </div>
+                    </section>
+                  )}
+                </div>
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/components/AdminBoard.tsx"
+
+          # ---- src/components/StaffBoard.tsx
+          mkdir -p "src/components"
+          cat > "src/components/StaffBoard.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useCallback, useEffect, useRef, useState } from "react";
+          import Link from "next/link";
+          import type { Session } from "@supabase/supabase-js";
+          import { Building2, ListChecks } from "lucide-react";
+          import { getBrowserClient } from "@/lib/browser";
+          import { CATEGORY_LABELS, CLUSTER_COLS, STATUSES, STATUS_LABELS, type Cluster } from "@/lib/types";
+          import { Complaints, Empty, HistoryList, IssueCard, PriorityPill, SignInCard, StatusPill, useRevealInList, type Hist, type RepRow } from "./ui";
+
+          type Profile = { role: "officer" | "triage_admin"; agency_code: string | null };
+          type Agency = { code: string; name: string };
+
+          export default function StaffBoard({ mode }: { mode: "dept" | "triage" }) {
+            const sb = getBrowserClient();
+            const listRef = useRef<HTMLDivElement>(null);
+            const [session, setSession] = useState<Session | null | undefined>(undefined);
+            const [profile, setProfile] = useState<Profile | null>(null);
+            const [agencies, setAgencies] = useState<Agency[]>([]);
+            const [issues, setIssues] = useState<Cluster[]>([]);
+            const [sel, setSel] = useState<Cluster | null>(null);
+            const [reports, setReports] = useState<RepRow[]>([]);
+            const [history, setHistory] = useState<Hist[]>([]);
+            const [note, setNote] = useState("");
+            const [email, setEmail] = useState("");
+            const [password, setPassword] = useState("");
+            const [msg, setMsg] = useState<string | null>(null);
+            useRevealInList(listRef, sel?.id ?? null);
+
+            useEffect(() => {
+              sb.auth.getSession().then(({ data }) => setSession(data.session));
+              const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
+              return () => data.subscription.unsubscribe();
+            }, [sb]);
+
+            const loadIssues = useCallback(async (p: Profile) => {
+              let q = sb.from("clusters").select(CLUSTER_COLS).order("priority_score", { ascending: false }).limit(300);
+              if (p.role === "officer") q = q.eq("agency_code", p.agency_code ?? "");
+              if (mode === "triage") q = q.or("needs_review.eq.true,jurisdiction_uncertain.eq.true").neq("status", "resolved");
+              const { data } = await q;
+              setIssues((data ?? []) as Cluster[]);
+            }, [sb, mode]);
+
+            useEffect(() => {
+              if (!session) { setProfile(null); return; }
+              (async () => {
+                const { data: p } = await sb.from("profiles").select("role,agency_code").maybeSingle();
+                setProfile(p as Profile | null);
+                if (p) {
+                  await loadIssues(p as Profile);
+                  const { data: a } = await sb.from("agencies").select("code,name").order("name");
+                  setAgencies((a ?? []) as Agency[]);
+                }
+              })();
+            }, [session, sb, loadIssues]);
+
+            async function open(c: Cluster) {
+              setSel(c); setNote(""); setMsg(null);
+              const { data: r } = await sb.rpc("cluster_reports", { p_cluster: c.id });
+              const rows = (r ?? []) as RepRow[];
+              for (const row of rows) {
+                if (row.image_path) {
+                  const { data: s } = await sb.storage.from("report-images").createSignedUrl(row.image_path, 300);
+                  row.url = s?.signedUrl;
+                }
+              }
+              setReports(rows);
+              const { data: h } = await sb.from("status_history").select("id,to_status,note,created_at").eq("cluster_id", c.id).order("created_at", { ascending: false });
+              setHistory((h ?? []) as Hist[]);
+            }
+
+            async function act(fn: "set_issue_status" | "reassign_issue", args: Record<string, unknown>) {
+              if (!sel || !profile) return;
+              const { error } = await sb.rpc(fn, { p_cluster: sel.id, ...args });
+              if (error) return setMsg(error.message);
+              await loadIssues(profile);
+              const { data } = await sb.from("clusters").select(CLUSTER_COLS).eq("id", sel.id).single();
+              if (data) await open(data as Cluster);
+              setMsg("Saved.");
+            }
+
+            async function login(e: React.FormEvent) {
+              e.preventDefault();
+              const { error } = await sb.auth.signInWithPassword({ email, password });
+              setMsg(error ? "Sign-in failed. Check your email and password." : null);
+            }
+
+            if (session === undefined) return <p className="muted">Loading…</p>;
+            if (!session) {
+              return <SignInCard eyebrow="STAFF" title="Sign in" idPrefix="s" email={email} password={password} onEmail={setEmail} onPassword={setPassword} onSubmit={login} error={msg} />;
+            }
+            if (!profile) return <p className="msg err">Your account is not linked to a department yet. Ask an AlertGov admin to add you.</p>;
+            if (mode === "triage" && profile.role !== "triage_admin") return <p className="msg err">The triage queue is for triage admins only.</p>;
+
+            const isAdmin = profile.role === "triage_admin";
+            return (
+              <>
+                <div className="toolbar">
+                  <span className="result-count">
+                    {isAdmin ? "Triage admin" : `Officer, ${profile.agency_code}`} · {issues.length} issue{issues.length === 1 ? "" : "s"} in this queue
+                  </span>
+                  {mode === "dept" && isAdmin && <Link className="text-link" href="/triage">Open triage queue</Link>}
+                  <button type="button" className="secondary-btn compact" onClick={() => sb.auth.signOut()}>Sign out</button>
+                </div>
+
+                <div className="board staff-board">
+                  <div className="issue-scroll" ref={listRef}>
+                    {!issues.length && <div className="panel"><Empty icon={ListChecks}>Nothing in this queue.</Empty></div>}
+                    {issues.map((i) => (
+                      <IssueCard key={i.id} issue={i} selected={sel?.id === i.id} onSelect={() => open(i)} showReview>
+                        <p className="issue-counts">Score {i.priority_score} · {i.report_count} report{i.report_count === 1 ? "" : "s"}</p>
+                      </IssueCard>
+                    ))}
+                  </div>
+
+                  {sel ? (
+                    <section className="panel detail staff-detail" aria-label="Issue detail">
+                      <div className="detail-head">
+                        <span className="eyebrow">ISSUE</span>
+                        <h2>{sel.title}</h2>
+                        <div className="issue-meta">
+                          <StatusPill status={sel.status} />
+                          <PriorityPill level={sel.priority_level} />
+                          <span>{CATEGORY_LABELS[sel.category]}</span>
+                          <span>{sel.lga ?? "LGA unknown"}</span>
+                          {sel.agency_code && <span>{sel.agency_code}</span>}
+                        </div>
+                      </div>
+                      <h3>Summary</h3>
+                      <p>{sel.summary}</p>
+
+                      <h3>Why this priority ({sel.priority_score}/100)</h3>
+                      <div className="table-scroll">
+                        <table>
+                          <tbody>
+                            {sel.priority_factors.map((f) => (
+                              <tr key={f.label}><td>{f.label}</td><td>+{f.points}</td><td className="muted">{f.detail}</td></tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <h3>Why this agency</h3>
+                      <p className="muted">{sel.routing_rationale} (confidence {sel.routing_confidence})</p>
+
+                      <h3>Update</h3>
+                      <div className="field">
+                        <label htmlFor="n">Note</label>
+                        <input id="n" value={note} onChange={(e) => setNote(e.target.value)} />
+                      </div>
+                      <div className="chip-row" role="group" aria-label="Set status">
+                        {STATUSES.map((s) => (
+                          <button key={s} type="button" className={`chip${sel.status === s ? " on" : ""}`} aria-pressed={sel.status === s} onClick={() => act("set_issue_status", { p_status: s, p_note: note || null })}>
+                            {STATUS_LABELS[s]}
+                          </button>
+                        ))}
+                      </div>
+                      {isAdmin && (
+                        <div className="field" style={{ marginTop: 14 }}>
+                          <label htmlFor="a">Reassign to agency</label>
+                          <select id="a" value="" onChange={(e) => e.target.value && act("reassign_issue", { p_agency: e.target.value, p_note: note || null })}>
+                            <option value="">Choose agency…</option>
+                            {agencies.map((a) => <option key={a.code} value={a.code}>{a.name}</option>)}
+                          </select>
+                        </div>
+                      )}
+                      {msg && <p className="msg" role="status">{msg}</p>}
+
+                      <h3>Reports in this issue</h3>
+                      <Complaints reports={reports} />
+
+                      <h3>History</h3>
+                      <HistoryList history={history} />
+                    </section>
+                  ) : (
+                    <section className="panel staff-detail"><Empty icon={Building2}>Pick an issue on the left to see why it was routed here and to update it.</Empty></section>
+                  )}
+                </div>
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/components/StaffBoard.tsx"
+
+          # ---- src/components/ReportForm.tsx
+          mkdir -p "src/components"
+          cat > "src/components/ReportForm.tsx" <<'CF_FILE_END'
+          "use client";
+          import { useCallback, useEffect, useRef, useState } from "react";
+          import dynamic from "next/dynamic";
+          import Script from "next/script";
+          import { KWARA_LGAS } from "@/lib/types";
+          import { allItems, delItem, putItem } from "@/lib/outbox";
+          import { LocateFixed, Send } from "lucide-react";
+          import { MapSkeleton } from "./ui";
+
+          const MapView = dynamic(() => import("./MapView"), { ssr: false, loading: () => <MapSkeleton height={360} /> });
+          const SITEKEY = process.env.NEXT_PUBLIC_TURNSTILE_SITEKEY;
+          type Msg = { kind: "ok" | "err" | "info"; text: string } | null;
+          type TurnstileApi = {
+            render(el: HTMLElement, options: Record<string, unknown>): string;
+            reset(id?: string): void;
+            remove(id?: string): void;
+          };
+          type TurnstileWindow = Window & { turnstile?: TurnstileApi };
+
+          async function compress(file: File): Promise<Blob> {
+            const bmp = await createImageBitmap(file);
+            const scale = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(bmp.width * scale);
+            canvas.height = Math.round(bmp.height * scale);
+            canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+            return new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("compress failed"))), "image/jpeg", 0.8));
+          }
+
+          export default function ReportForm() {
+            const [description, setDescription] = useState("");
+            const [lga, setLga] = useState("");
+            const [landmark, setLandmark] = useState("");
+            const [contact, setContact] = useState("");
+            const [photo, setPhoto] = useState<Blob | null>(null);
+            const [pos, setPos] = useState<{ lat: number; lng: number } | null>(null);
+            const [msg, setMsg] = useState<Msg>(null);
+            const [pending, setPending] = useState(0);
+            const token = useRef<string | null>(null);
+            const flushing = useRef(false);
+            const box = useRef<HTMLDivElement>(null);
+            const widget = useRef<string | null>(null);
+            const fallback = useRef(false); // set when the human check takes too long
+
+            const flush = useCallback(async () => {
+              if (flushing.current) return;
+              flushing.current = true;
+              try {
+                for (const item of await allItems()) {
+                  if (SITEKEY && !token.current && !fallback.current) {
+                    // Never fail silently: tell the person why nothing is sending.
+                    setMsg({ kind: "info", text: "Waiting for the human check to finish. If it takes long, your report will be sent without it." });
+                    break;
+                  }
+                  const fd = new FormData();
+                  fd.set("client_id", item.client_id);
+                  Object.entries(item.fields).forEach(([k, v]) => fd.set(k, String(v)));
+                  if (item.image) fd.set("image", item.image, "photo.jpg");
+                  if (token.current) fd.set("cf-turnstile-response", token.current);
+
+                  let res: Response;
+                  try {
+                    res = await fetch("/api/reports", { method: "POST", body: fd });
+                  } catch {
+                    setMsg({ kind: "info", text: "No connection. Your report is saved on this phone and will send automatically." });
+                    break;
+                  }
+                  if (SITEKEY) {
+                    token.current = null;
+                    (window as TurnstileWindow).turnstile?.reset(widget.current ?? undefined);
+                  }
+                  if (res.ok) {
+                    await delItem(item.client_id);
+                    setMsg({ kind: "ok", text: "Report received. Thank you. Similar reports are grouped so the right team sees one clear issue." });
+                  } else if (res.status === 400) {
+                    await delItem(item.client_id);
+                    const j = (await res.json().catch(() => ({}))) as { error?: string };
+                    setMsg({ kind: "err", text: j.error ?? "This report was rejected. Please check the details." });
+                  } else {
+                    const j = (await res.json().catch(() => ({}))) as { error?: string };
+                    setMsg({ kind: "info", text: `Could not send yet (error ${res.status}${j.error ? `: ${j.error}` : ""}). It stays saved on this phone and will retry.` });
+                    break;
+                  }
+                }
+              } finally {
+                flushing.current = false;
+                setPending((await allItems()).length);
+              }
+            }, []);
+
+            // Explicit rendering works on first load and after client-side navigation.
+            const renderWidget = useCallback(() => {
+              const ts = (window as TurnstileWindow).turnstile;
+              if (!SITEKEY || !ts || !box.current || widget.current) return;
+              widget.current = ts.render(box.current, {
+                sitekey: SITEKEY,
+                callback: (t: string) => { token.current = t; void flush(); },
+                "expired-callback": () => { token.current = null; },
+                "error-callback": (code: string) => {
+                  setMsg({ kind: "err", text: `The human check failed to load (code ${code}). Make sure ${location.hostname} is allowed in the Turnstile widget settings, then reload.` });
+                },
+              });
+            }, [flush]);
+
+            useEffect(() => {
+              renderWidget();
+              // If the check is slow or blocked on this network, do not leave the report stuck.
+              const timer = SITEKEY ? setTimeout(() => { fallback.current = true; void flush(); }, 10000) : null;
+              return () => {
+                if (timer) clearTimeout(timer);
+                if (widget.current) (window as TurnstileWindow).turnstile?.remove(widget.current);
+                widget.current = null;
+              };
+            }, [renderWidget, flush]);
+
+            useEffect(() => {
+              const online = () => void flush();
+              window.addEventListener("online", online);
+              void flush();
+              return () => window.removeEventListener("online", online);
+            }, [flush]);
+
+            function useGps() {
+              navigator.geolocation?.getCurrentPosition(
+                (p) => setPos({ lat: p.coords.latitude, lng: p.coords.longitude }),
+                () => setMsg({ kind: "info", text: "Could not read your location. Tap the map to drop a pin instead." }),
+                { enableHighAccuracy: true, timeout: 10000 },
+              );
+            }
+
+            async function submit(e: React.FormEvent) {
+              e.preventDefault();
+              if (description.trim().length < 10) return setMsg({ kind: "err", text: "Describe the problem in at least 10 characters." });
+              if (!lga) return setMsg({ kind: "err", text: "Choose the local government area." });
+              if (!pos) return setMsg({ kind: "err", text: "Drop a pin on the map or use your location." });
+
+              await putItem({
+                client_id: crypto.randomUUID(),
+                fields: { description: description.trim(), landmark, lga, lat: pos.lat, lng: pos.lng, contact },
+                image: photo,
+                created: Date.now(),
+              });
+              setDescription(""); setLandmark(""); setContact(""); setPhoto(null); setPos(null);
+              setMsg({ kind: "info", text: "Saved on this phone. Sending…" });
+              await flush();
+            }
+
+            return (
+              <form onSubmit={submit} className="report-layout" noValidate>
+                {SITEKEY && (
+                  <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onReady={renderWidget} />
+                )}
+                <section className="panel">
+                  <div className="panel-heading"><div><h3>What happened</h3><p>Tell us in your own words. The system finds the right team.</p></div></div>
+                  <div className="field">
+                    <label htmlFor="d">What is the problem?</label>
+                    <textarea id="d" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000}
+                      placeholder="English, Pidgin, Yoruba or Hausa. Say how long it has been there and who it affects." />
+                  </div>
+                  <div className="form-grid">
+                    <div className="field">
+                      <label htmlFor="l">Local government area</label>
+                      <select id="l" value={lga} onChange={(e) => setLga(e.target.value)}>
+                        <option value="">Choose…</option>
+                        {KWARA_LGAS.map((l) => <option key={l}>{l}</option>)}
+                      </select>
+                    </div>
+                    <div className="field">
+                      <label htmlFor="m">Nearby landmark</label>
+                      <input id="m" value={landmark} onChange={(e) => setLandmark(e.target.value)} maxLength={200} placeholder="e.g. opposite the central mosque" />
+                    </div>
+                  </div>
+                  <div className="field">
+                    <label htmlFor="p">Photo (optional)</label>
+                    <input id="p" type="file" accept="image/*" capture="environment"
+                      onChange={async (e) => { const f = e.target.files?.[0]; setPhoto(f ? await compress(f) : null); }} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="c">Phone or email (optional, never shown publicly)</label>
+                    <input id="c" value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} />
+                  </div>
+                </section>
+
+                <section className="panel map-panel">
+                  <div className="panel-heading"><div><h3>Where is it</h3><p>Use your location or tap the map to drop a pin.</p></div></div>
+                  <div className="loc-actions">
+                    <button type="button" className="secondary-btn compact" onClick={useGps}><LocateFixed size={15} aria-hidden /> Use my location</button>
+                    <span className="pill">{pos ? `Pinned: ${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}` : "No pin yet"}</span>
+                  </div>
+                  <MapView pin={pos} onPick={setPos} height={360} />
+                  <p className="loc-hint">A precise pin helps the right team find the problem quickly.</p>
+                </section>
+
+                <div className="report-foot">
+                  {SITEKEY && <div ref={box} style={{ minHeight: 65, marginBottom: 12 }} />}
+                  {msg && <p className={`msg ${msg.kind}`} role="status">{msg.text}</p>}
+                  {pending > 0 && <p className="msg info">{pending} report{pending === 1 ? "" : "s"} waiting to send.</p>}
+                  <button className="primary-btn" type="submit"><Send size={15} aria-hidden /> Send report</button>
+                </div>
+              </form>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/components/ReportForm.tsx"
+
+      # ---------------------------------------------------------------- 5/5  Pages: headings for each route
+      - name: "5/5  Pages: headings for each route"
+        run: |
+          set -euo pipefail
+
+          # ---- src/app/page.tsx
+          mkdir -p "src/app"
+          cat > "src/app/page.tsx" <<'CF_FILE_END'
+          import IssuesBoard from "@/components/IssuesBoard";
+
+          export default function Home() {
+            return (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <span className="eyebrow">PUBLIC ISSUES</span>
+                    <h1>What is being reported, and what is being fixed</h1>
+                    <p>
+                      Many reports about the same problem are grouped into one issue. Demo data only: AlertGov is not connected to any
+                      government system, and routing shown here is simulated.
+                    </p>
+                  </div>
+                </div>
+                <IssuesBoard />
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/app/page.tsx"
+
+          # ---- src/app/report/page.tsx
+          mkdir -p "src/app/report"
+          cat > "src/app/report/page.tsx" <<'CF_FILE_END'
+          import ReportForm from "@/components/ReportForm";
+
+          export default function ReportPage() {
+            return (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <span className="eyebrow">CITIZEN REPORT</span>
+                    <h1>Report a problem</h1>
+                    <p>Works on a weak connection: your report is saved on this phone and sent when you are online.</p>
+                  </div>
+                </div>
+                <ReportForm />
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/app/report/page.tsx"
+
+          # ---- src/app/dept/page.tsx
+          mkdir -p "src/app/dept"
+          cat > "src/app/dept/page.tsx" <<'CF_FILE_END'
+          import StaffBoard from "@/components/StaffBoard";
+
+          export default function DeptPage() {
+            return (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <span className="eyebrow">STAFF</span>
+                    <h1>Department dashboard</h1>
+                    <p>Issues routed to your agency. Update their status as the work moves forward.</p>
+                  </div>
+                </div>
+                <StaffBoard mode="dept" />
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/app/dept/page.tsx"
+
+          # ---- src/app/triage/page.tsx
+          mkdir -p "src/app/triage"
+          cat > "src/app/triage/page.tsx" <<'CF_FILE_END'
+          import StaffBoard from "@/components/StaffBoard";
+
+          export default function TriagePage() {
+            return (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <span className="eyebrow">STAFF</span>
+                    <h1>Triage queue</h1>
+                    <p>Issues the system was unsure about: low confidence or jurisdiction uncertain.</p>
+                  </div>
+                </div>
+                <StaffBoard mode="triage" />
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/app/triage/page.tsx"
+
+          # ---- src/app/admin/page.tsx
+          mkdir -p "src/app/admin"
+          cat > "src/app/admin/page.tsx" <<'CF_FILE_END'
+          import AdminBoard from "@/components/AdminBoard";
+
+          export const metadata = { title: "AlertGov admin" };
+
+          export default function AdminPage() {
+            return (
+              <>
+                <div className="page-heading">
+                  <div>
+                    <span className="eyebrow">GOVERNMENT ADMIN</span>
+                    <h1>Admin</h1>
+                    <p>Every agency with its issues and complaints. Admins can mark any issue as resolved.</p>
+                  </div>
+                </div>
+                <AdminBoard />
+              </>
+            );
+          }
+          CF_FILE_END
+          echo "wrote src/app/admin/page.tsx"
+
+      # ---------------------------------------------------------------- 6. Verify the files are all there
+      - name: "6. Verify all 15 files were written"
+        run: |
+          set -euo pipefail
+          missing=0
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            if [ -s "$f" ]; then printf 'ok       %7s bytes  %s\n' "$(wc -c < "$f")" "$f"
+            else echo "MISSING  $f"; missing=1; fi
+          done <<< "$FILES_LIST"
+          if [ "$missing" -ne 0 ]; then echo "::error::Some files were not written."; exit 1; fi
+
+      # ---------------------------------------------------------------- 7. Typecheck gate
+      - name: "7a. Set up Node"
+        if: ${{ inputs.typecheck }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: "7b. Install dependencies and typecheck"
+        if: ${{ inputs.typecheck }}
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --loglevel=error
+          npx tsc --noEmit
+          echo "Typecheck passed."
+
+      # ---------------------------------------------------------------- 8. Commit and push (only the 15 files)
+      - name: "8. Commit and push"
+        id: push
+        env:
+          TARGET_MODE: ${{ inputs.target }}
+          BRANCH_INPUT: ${{ inputs.branch_name }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if [ "$TARGET_MODE" = "main" ]; then
+            TARGET="$DEFAULT_BRANCH"
+          else
+            TARGET="${BRANCH_INPUT:-ui/hevalx-layout}"
+            if git ls-remote --exit-code --heads origin "$TARGET" >/dev/null 2>&1; then
+              TARGET="${TARGET}-$(date -u +%Y%m%d-%H%M)"
+              echo "Branch already existed, using $TARGET instead."
+            fi
+            git switch -c "$TARGET"
+          fi
+
+          while IFS= read -r f; do
+            [ -n "$f" ] && git add -- "$f"
+          done <<< "$FILES_LIST"
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit: the repo already has this version."
+            echo "target=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git commit -m "Adopt Hevalx layout, UI and type scale" \
+                     -m "Sidebar shell, metric cards, panels, self-hosted DM Sans and Manrope, agency shown on map pins, shared UI components."
+          git push origin "HEAD:$TARGET"
+          echo "target=$TARGET" >> "$GITHUB_OUTPUT"
+
+      # ---------------------------------------------------------------- 9. Summary
+      - name: "9. Summary"
+        if: always()
+        env:
+          TARGET: ${{ steps.push.outputs.target }}
+          REPO: ${{ github.repository }}
+          SERVER: ${{ github.server_url }}
+        run: |
+          {
+            echo "## AlertGov UI update"
+            if [ -n "${TARGET:-}" ]; then
+              echo "Pushed to **${TARGET}**."
+              echo ""
+              echo "- Review the branch: ${SERVER}/${REPO}/tree/${TARGET}"
+              echo "- Open a pull request: ${SERVER}/${REPO}/compare/${TARGET}?expand=1"
+              echo ""
+              echo "Merge the pull request when you are happy. Then deploy as usual."
+            else
+              echo "Nothing was pushed. Check the steps above."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,75 @@
+# Runs the AlertGov AI evaluation (eval/run.ts) on GitHub, so no laptop is needed.
+#
+# ONE-TIME SETUP
+#   1. Repo > Settings > Secrets and variables > Actions > New repository secret
+#      Name: OPENAI_API_KEY    Value: your OpenAI key
+#   2. Add the files in eval/ and this file to the repo.
+#
+# EACH RUN
+#   Actions > "Evaluate AI routing" > Run workflow. Give the run a name ("baseline", later "after-fix").
+#   Open the finished run: the scores are shown on its Summary page.
+#   If you tick "save_results", the report is also committed to eval/results/ so it lives in the repo.
+name: Evaluate AI routing
+
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: "Name for this run, e.g. baseline or after-fix"
+        required: false
+        default: "baseline"
+      model:
+        description: "OpenAI model to test"
+        required: true
+        default: "gpt-4o-mini"
+      save_results:
+        description: "Commit the report into eval/results/ in the repo"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install
+        run: npm install --no-audit --no-fund
+
+      - name: Free checks (labels agree with routing rules, priority sanity)
+        run: npx tsx eval/check-labels.ts
+
+      - name: Run the AI evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVAL_LABEL: ${{ inputs.label }}
+          OPENAI_MODEL: ${{ inputs.model }}
+        run: npx tsx eval/run.ts
+
+      - name: Show scores on the run summary page
+        run: cat eval/results/*.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the report as a download
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval/results/
+
+      - name: Save the report in the repo
+        if: ${{ inputs.save_results }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add eval/results
+          git commit -m "Add AI evaluation results (${{ inputs.label }})" || echo "Nothing new to commit"
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push
