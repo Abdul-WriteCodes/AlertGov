@@ -1,3 +1,20 @@
+# Problem and Hackathon Project Idea
+In Kwara state, residents often don't know which government agency is responsible for coordinating response to public issues (e.g. broken public infrastructures, abandoned projects, 
+a blocked drainange, damaged roads) or find it hard to see their demand for response get to the right department to take up action.
+AlertGov (built for the govern track) is built as an integrated platform that brings people and Kwara state government agency together in taking a collaborative effort in identifying public issues 
+(e.g. damaged roads, abandoned public infrastructure projects, illegal waste dumpings, damaged waterborne pipelines etc), report them in realtime through an AI agent that route all identified issues to the right agency/departmen (e.g. Ministry of Works, KWARMA, Kwara State Water Corporation etc) 
+through an AI agent so that appropiate intervention can be coordinated
+
+AlertGov as an AI-powered platform promotes:
+- Citizen participation by enabling residents to use their mobile phone to reach government agency directly
+- Integrated reporting of issues, replacing fragmented systems (e.g. public call-outs, word of the mouth, social media escalations) that are traditionally used
+- Accountability: Every report issue is routed and tied to a specific agency responsible for fixing it
+- Faster and better service delivery: AI agent (GPT-6-Sol and text-embedding-3-small) analyse and sort reports by issues and urgency, so that officers sees problem in real-time and coordinate them to fix them
+- Transparency and Inclusion: Every issues fixed/unfixed is pinned on a public map for citizens and kwara state agency to see at the same time, making AlertGov a systen that brings Kwara residents more close to the government, 
+
+
+
+
 # AlertGov
 <p align="center">
   <img src="assets/landingpage.jpg" alt="Logo" width="1000"/>
