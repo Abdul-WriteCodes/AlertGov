@@ -1,5 +1,5 @@
-# AlertGov AI evaluation: GPT-6-Sol
-Model: `gpt-6-sol` | Date: 2026-12-17 | Test reports: 40 (40 scored)
+# AlertGov AI evaluation: gpt-6-sol (newer, larger model) performance
+Model: `gpt-6-sol` | Date: 2026-12-18 | Test reports: 40 (40 scored)
 
 ## Headline numbers
 | Measure | Result | What it means |

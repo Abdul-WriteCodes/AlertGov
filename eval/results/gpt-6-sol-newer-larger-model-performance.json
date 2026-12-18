@@ -1,6 +1,6 @@
 {
-  "label": "baseline",
-  "model": "gpt-4o-mini",
+  "label": "gpt-6-sol (newer, larger model) performance",
+  "model": "gpt-6-sol",
   "rows": [
     {
       "id": "en-01",
@@ -9,16 +9,17 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Pothole Causing Accidents on Federal Highway",
-        "summary": "A large pothole on the federal highway near Fate roundabout is causing motorbike accidents.",
+        "title": "Large pothole near Fate roundabout",
+        "summary": "A large pothole on the federal highway near Fate roundabout in Ilorin South is causing motorbike accidents.",
         "language": "en",
         "road_type_hint": "federal",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
+          "large pothole",
           "causing motorbike accidents"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -29,15 +30,15 @@
       "extraction": {
         "category": "roads",
         "title": "Erosion on Ogbomosho Road",
-        "summary": "The state road along Ogbomosho Road has been badly eroded for months.",
+        "summary": "The state road along Ogbomosho Road in Ilorin South has been badly eroded for months.",
         "language": "en",
         "road_type_hint": "state",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
           "badly eroded for months"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -47,17 +48,16 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Potholes on Local Estate Access Road",
-        "summary": "The access road in the estate is full of potholes and needs repair.",
+        "title": "Potholes on estate access road in Ilorin East",
+        "summary": "A resident reports that the local access road in their estate in Ilorin East is full of potholes and needs repair.",
         "language": "en",
         "road_type_hint": "local",
         "safety_level": 1,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "full of potholes",
-          "needs to fix"
+          "full of potholes"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -67,16 +67,16 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Big Hole in Road in Ilorin West",
-        "summary": "There is a significant hole in the road in front of a house.",
+        "title": "Large hole in road in Ilorin West",
+        "summary": "A resident reports a large hole in the road in front of their house in Ilorin West.",
         "language": "en",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
           "big hole in the road"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -86,17 +86,17 @@
       "kind": "correct",
       "extraction": {
         "category": "drainage",
-        "title": "Collapsed Drainage Causing Flooding on State Highway",
-        "summary": "The drainage along the state highway has collapsed and floods the road.",
+        "title": "Collapsed state drain floods highway in Ilorin South",
+        "summary": "A collapsed state drain along a state highway in Ilorin South is flooding the road.",
         "language": "en",
         "road_type_hint": "state",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "collapsed drainage",
+          "drainage along the state highway has collapsed",
           "floods the road"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -106,17 +106,16 @@
       "kind": "correct",
       "extraction": {
         "category": "drainage",
-        "title": "Blocked Local Gutter Causing Water Ingress",
-        "summary": "A blocked local gutter is causing water to enter houses during rain.",
+        "title": "Blocked council drain causes flooding in homes",
+        "summary": "A blocked council drain in Ilorin West allows rainwater to enter houses.",
         "language": "en",
         "road_type_hint": "local",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "blocked gutter",
           "water enters the houses whenever it rains"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -126,17 +125,17 @@
       "kind": "correct",
       "extraction": {
         "category": "waste",
-        "title": "Refuse Accumulation at Market Entrance",
-        "summary": "Refuse at the market entrance has not been collected for two weeks and is spilling into the road.",
+        "title": "Uncollected refuse at market entrance",
+        "summary": "Refuse at a market entrance in Ilorin East has gone uncollected for two weeks and is spilling into the road.",
         "language": "en",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": true,
         "urgency_signals": [
           "not been collected for two weeks",
           "spilling into the road"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -146,17 +145,17 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Lack of Running Water for Two Weeks",
-        "summary": "Residents have been without running water for two weeks and rely on vendors.",
+        "title": "No Running Water for Two Weeks in Ilorin West",
+        "summary": "Residents in Ilorin West have had no running water for two weeks and are buying water from vendors.",
         "language": "en",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "no running water for two weeks",
+          "no running water in our area for two weeks",
           "buy water from vendors"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -166,17 +165,17 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Broken Borehole in Pategi Village",
-        "summary": "The village has been without a functioning borehole for months, relying on a stream for water.",
+        "title": "Broken village borehole in Pategi",
+        "summary": "A village in Pategi has relied on stream water for months because its borehole is broken.",
         "language": "en",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "borehole has been broken for months",
-          "fetches water from the stream"
+          "broken for months",
+          "whole village fetches water from the stream"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -186,36 +185,37 @@
       "kind": "correct",
       "extraction": {
         "category": "environment",
-        "title": "Chemical Waste Pollution in Stream",
-        "summary": "A factory is polluting a stream with dark chemical waste, harming fish.",
+        "title": "Chemical waste discharged into stream",
+        "summary": "A factory in Ilorin West is reportedly discharging dark chemical waste into a stream, and fish are dying.",
         "language": "en",
         "road_type_hint": "unknown",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "pouring dark chemical waste",
+          "dark chemical waste into the stream",
           "fish are dying"
         ],
-        "confidence": 0.9
+        "confidence": 0.94
       }
     },
     {
       "id": "en-11",
       "expected": "LGC",
-      "got": "REVIEW",
-      "kind": "over_cautious",
+      "got": "LGC",
+      "kind": "correct",
       "extraction": {
-        "category": "other",
-        "title": "Streetlights Out for a Month in Ilorin South",
-        "summary": "Streetlights have been non-functional for a month, causing safety concerns at night.",
+        "category": "local_services",
+        "title": "Streetlights out in Ilorin South",
+        "summary": "Streetlights on a street in Ilorin South have been off for a month, leaving residents afraid to walk at night.",
         "language": "en",
         "road_type_hint": "unknown",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "people are afraid to walk at night"
+          "off for a month",
+          "afraid to walk at night"
         ],
-        "confidence": 0.8
+        "confidence": 0.98
       }
     },
     {
@@ -225,18 +225,17 @@
       "kind": "correct",
       "extraction": {
         "category": "local_services",
-        "title": "Public Toilet at Motor Park Locked and Unmaintained",
-        "summary": "The public toilet at the motor park is locked and filthy due to lack of maintenance.",
+        "title": "Public toilet at Offa motor park locked and filthy",
+        "summary": "The public toilet at the motor park in Offa is locked, filthy and reportedly unmaintained.",
         "language": "en",
         "road_type_hint": "unknown",
         "safety_level": 1,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "locked",
-          "filthy",
-          "nobody maintains it"
+          "locked and filthy",
+          "Nobody maintains it"
         ],
-        "confidence": 0.9
+        "confidence": 0.96
       }
     },
     {
@@ -246,16 +245,14 @@
       "kind": "correct",
       "extraction": {
         "category": "other",
-        "title": "Issue Near Residence",
-        "summary": "There is a problem with something near the house.",
+        "title": "Unspecified problem near a home",
+        "summary": "A resident reports an unspecified problem near their home in Offa.",
         "language": "en",
         "road_type_hint": "unknown",
         "safety_level": 0,
         "near_sensitive_site": false,
-        "urgency_signals": [
-          "something is wrong"
-        ],
-        "confidence": 0.5
+        "urgency_signals": [],
+        "confidence": 0.98
       }
     },
     {
@@ -265,17 +262,17 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Road to Clinic Has Big Hole",
-        "summary": "The road leading to the clinic has a significant hole that obstructs ambulances.",
+        "title": "Large pothole blocks ambulance access to clinic",
+        "summary": "A large hole in the road to a clinic in Asa LGA prevents ambulances from passing.",
         "language": "en",
         "road_type_hint": "unknown",
-        "safety_level": 2,
+        "safety_level": 3,
         "near_sensitive_site": true,
         "urgency_signals": [
           "big hole",
           "ambulances cannot pass"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -285,17 +282,16 @@
       "kind": "correct",
       "extraction": {
         "category": "drainage",
-        "title": "Blocked Drain Causing Water Ingress",
-        "summary": "A local drain is blocked, causing water to enter homes during rain.",
+        "title": "Blocked local drain floods homes during rain",
+        "summary": "A blocked local drain in Ilorin West causes rainwater to enter homes.",
         "language": "pcm",
         "road_type_hint": "local",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "water dey enter house anytime rain fall",
-          "gutter for our street don block"
+          "water dey enter house anytime rain fall"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -305,8 +301,8 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Potholes on Fate Road Causing Accidents",
-        "summary": "Potholes on Fate Road have been causing accidents since last year.",
+        "title": "Pothole on Fate Road",
+        "summary": "A pothole on Fate Road in Ilorin South has persisted since last year, and accidents are occurring there.",
         "language": "pcm",
         "road_type_hint": "federal",
         "safety_level": 2,
@@ -315,7 +311,7 @@
           "pothole don dey there since last year",
           "accident dey happen"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -325,17 +321,17 @@
       "kind": "correct",
       "extraction": {
         "category": "waste",
-        "title": "Refuse Collection Issues in Ilorin South",
-        "summary": "Refuse is piling up in the area and causing a bad smell.",
+        "title": "Uncollected refuse in Ilorin South",
+        "summary": "Refuse has not been collected in the area and is piling up and smelling.",
         "language": "pcm",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "refuse dey full everywhere",
+          "e don full everywhere",
           "e dey smell"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -345,35 +341,37 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Water Supply Disruption in Ilorin East",
-        "summary": "Residents have not had running water for two weeks.",
+        "title": "Two-week water supply outage in Ilorin East",
+        "summary": "The reporter says water has not been running in their area of Ilorin East for about two weeks.",
         "language": "pcm",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "Water no dey run for our side for like two weeks now."
+          "Water no dey run",
+          "like two weeks now"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
       "id": "pcm-05",
       "expected": "LGC",
-      "got": "REVIEW",
-      "kind": "over_cautious",
+      "got": "LGC",
+      "kind": "correct",
       "extraction": {
-        "category": "other",
-        "title": "Broken Streetlight Causing Nighttime Darkness",
-        "summary": "The streetlight on our road has been broken for a month, causing darkness at night.",
+        "category": "local_services",
+        "title": "Streetlight outage in Ilorin West",
+        "summary": "A streetlight on the road has been out for one month, leaving the area dark at night.",
         "language": "pcm",
         "road_type_hint": "unknown",
         "safety_level": 1,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "dark dey wahala us for night"
+          "don spoil for one month",
+          "na dark dey wahala us for night"
         ],
-        "confidence": 0.8
+        "confidence": 0.98
       }
     },
     {
@@ -383,17 +381,17 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Big Hole on Road Causing Accidents",
-        "summary": "There is a large hole on the road causing vehicles to fall into it.",
+        "title": "Large pothole causing vehicles to fall in",
+        "summary": "A large hole in a road in Ilorin West is causing vehicles to fall into it.",
         "language": "pcm",
         "road_type_hint": "unknown",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "big hole dey the road",
+          "Big hole dey the road",
           "motor dey fall inside am"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -403,16 +401,16 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Damaged State Road in Offa",
-        "summary": "The state road in Offa has deteriorated significantly.",
+        "title": "Damaged state road in Offa",
+        "summary": "A state government-built road in Offa is reported to be badly damaged.",
         "language": "pcm",
         "road_type_hint": "state",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "road wey state government build for Offa don scatter finish"
+          "don scatter finish"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -422,16 +420,17 @@
       "kind": "correct",
       "extraction": {
         "category": "environment",
-        "title": "Burning Rubbish Near River Causing Smoke",
-        "summary": "Rubbish and tyre burning near the river is causing smoke issues.",
+        "title": "Rubbish and tyres burned near river",
+        "summary": "Someone is burning rubbish and tyres near a river in Ilorin West, and the smoke is irritating people's eyes.",
         "language": "pcm",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
+          "burn rubbish and tyre near the river",
           "smoke dey enter everybody eye"
         ],
-        "confidence": 0.8
+        "confidence": 0.87
       }
     },
     {
@@ -441,16 +440,14 @@
       "kind": "correct",
       "extraction": {
         "category": "other",
-        "title": "Request for Assistance in Ilorin East",
-        "summary": "A resident is seeking help regarding an unspecified issue in their area.",
+        "title": "Unspecified issue in Ilorin East",
+        "summary": "The reporter requests help with an unspecified issue in their area of Ilorin East.",
         "language": "pcm",
         "road_type_hint": "unknown",
         "safety_level": 0,
         "near_sensitive_site": false,
-        "urgency_signals": [
-          "Something don happen for my area abeg una help me."
-        ],
-        "confidence": 0.5
+        "urgency_signals": [],
+        "confidence": 0.99
       }
     },
     {
@@ -460,17 +457,17 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Broken Borehole in Village",
-        "summary": "The borehole in the village is broken, forcing residents to fetch water from a stream.",
+        "title": "Village borehole is broken",
+        "summary": "Residents in Asa LGA are fetching water from a stream because their village borehole is broken.",
         "language": "pcm",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "borehole don spoil",
-          "carry water from stream"
+          "Borehole for our village don spoil",
+          "we dey carry water from stream"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -480,17 +477,17 @@
       "kind": "correct",
       "extraction": {
         "category": "drainage",
-        "title": "Blocked Drain Causing Flooding in Ilorin West",
-        "summary": "A local drain has been blocked for three months, causing flooding in homes during rain.",
+        "title": "Blocked drain floods a home during rain",
+        "summary": "A local government drain beside a road in Ilorin West has been blocked for three months, causing rainwater to flood the resident's home.",
         "language": "yo",
         "road_type_hint": "local",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "koto ti o wa ni ẹgbẹ ọna wa ti di fun oṣu mẹta",
+          "di fun oṣu mẹta",
           "omi si n kun ile wa nigbakugba ti ojo ba rọ"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -500,17 +497,17 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Bad Federal Road in Fate",
-        "summary": "The federal road in Fate is damaged, causing many motorcycles to fall.",
+        "title": "Damaged federal road in Fate",
+        "summary": "A damaged federal road in Fate, Ilorin South, is causing many motorcycle riders to fall.",
         "language": "yo",
         "road_type_hint": "federal",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "Ọna nla ti ijọba apapọ ni Fate ti baje",
-          "ọkada ti n subu"
+          "ti baje",
+          "ọpọlọpọ ọkada ti n subu"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -520,17 +517,17 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Water Scarcity in Ilorin East",
-        "summary": "Residents have been without water for two weeks and are buying from vendors.",
+        "title": "No water supply for two weeks",
+        "summary": "Residents in Ilorin East have been without water for two weeks and are buying it from vendors.",
         "language": "yo",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "A ko ri omi ni agbegbe wa fun ọsẹ meji",
-          "A n ra omi lọwọ awọn onijaja"
+          "No water for two weeks",
+          "Buying water from vendors"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -540,37 +537,37 @@
       "kind": "correct",
       "extraction": {
         "category": "waste",
-        "title": "Refuse Accumulation at Ipata Market",
-        "summary": "Refuse has not been cleared at Ipata Market for two weeks, causing a bad smell.",
+        "title": "Uncollected waste at Ipata market entrance",
+        "summary": "Waste has remained at the entrance to Ipata market for two weeks and smells strongly.",
         "language": "yo",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": true,
         "urgency_signals": [
-          "n run gan-an",
-          "ko ti kuro ni ẹnu ọja Ipata fun ọsẹ meji"
+          "fun ọsẹ meji",
+          "o n run gan-an"
         ],
-        "confidence": 0.9
+        "confidence": 0.98
       }
     },
     {
       "id": "yo-05",
       "expected": "LGC",
-      "got": "REVIEW",
-      "kind": "over_cautious",
+      "got": "LGC",
+      "kind": "correct",
       "extraction": {
-        "category": "roads",
-        "title": "Poor Road Condition Causing Nighttime Hazards",
-        "summary": "The road has been in a bad state for a month, making it difficult for people to walk at night.",
+        "category": "local_services",
+        "title": "Streetlights out for a month in Ilorin South",
+        "summary": "Streetlights have been out for a month, and residents are afraid to walk at night.",
         "language": "yo",
         "road_type_hint": "unknown",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "poor road condition",
-          "difficult for people to walk at night"
+          "ti ku fun oṣu kan",
+          "ẹru n ba awọn eniyan lati rin ni alẹ"
         ],
-        "confidence": 0.9
+        "confidence": 0.96
       }
     },
     {
@@ -580,16 +577,16 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Large pothole on the road in front of my house",
-        "summary": "There is a large pothole on the road in front of my house.",
+        "title": "Large pothole on a road in Ilorin West",
+        "summary": "A resident reports a large pothole on the road in front of their home in Ilorin West.",
         "language": "yo",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "Ihò nla wa ni ọna"
+          "Ihò nla"
         ],
-        "confidence": 0.9
+        "confidence": 0.98
       }
     },
     {
@@ -599,17 +596,17 @@
       "kind": "correct",
       "extraction": {
         "category": "environment",
-        "title": "Pollution from Industrial Waste in Ilorin West",
-        "summary": "Industrial waste is polluting the river, causing fish deaths.",
+        "title": "Toxic discharge into a river",
+        "summary": "A company is reportedly dumping toxic water into a river in Ilorin West, and fish are dying.",
         "language": "yo",
         "road_type_hint": "unknown",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "da omi oloro sinu odo",
-          "ẹja n ku"
+          "omi oloro sinu odo",
+          "awọn ẹja n ku"
         ],
-        "confidence": 0.9
+        "confidence": 0.95
       }
     },
     {
@@ -619,16 +616,14 @@
       "kind": "correct",
       "extraction": {
         "category": "other",
-        "title": "Incident Report Near My House",
-        "summary": "An incident occurred near my house.",
+        "title": "Unspecified incident near a residence",
+        "summary": "A resident reports that something happened near their home in Offa but gives no details.",
         "language": "yo",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 0,
         "near_sensitive_site": false,
-        "urgency_signals": [
-          "nitosi ile mi"
-        ],
-        "confidence": 0.5
+        "urgency_signals": [],
+        "confidence": 0.98
       }
     },
     {
@@ -638,17 +633,17 @@
       "kind": "correct",
       "extraction": {
         "category": "drainage",
-        "title": "Blocked Drain Causing Flooding in Kaiama",
-        "summary": "A blocked drain has been causing flooding in homes for three months during rains.",
+        "title": "Blocked local government drain floods homes in Kaiama",
+        "summary": "A local government drain on a residential street in Kaiama has been blocked for three months, causing rainwater to enter homes.",
         "language": "ha",
         "road_type_hint": "local",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "ruwa yana shiga gidaje",
-          "toshe tsawon watanni uku"
+          "ya toshe tsawon watanni uku",
+          "ruwa yana shiga gidaje duk lokacin da aka yi ruwan sama"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -658,17 +653,16 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Federal road in Fate is damaged",
-        "summary": "The federal road in Fate is in poor condition, causing motorcycles to fall.",
+        "title": "Damaged federal road in Fate",
+        "summary": "A federal road in Fate is damaged, and motorcyclists are falling into the damaged section.",
         "language": "ha",
         "road_type_hint": "federal",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "hanyar gwamnatin tarayya a Fate ta lalace",
           "babura suna faduwa a ciki"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -678,17 +672,17 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Lack of Pipe Water Supply in Ilorin East",
-        "summary": "Residents have been without pipe water for two weeks and are buying water.",
-        "language": "yo",
+        "title": "Tap water unavailable for two weeks",
+        "summary": "Residents in Ilorin East have had no tap water for two weeks and are buying water from vendors.",
+        "language": "ha",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "lack of pipe water supply",
-          "buying water from vendors"
+          "tun makonni biyu",
+          "Muna sayen ruwa daga masu sayarwa"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -698,17 +692,17 @@
       "kind": "correct",
       "extraction": {
         "category": "water",
-        "title": "Damaged Water Source in Kaiama",
-        "summary": "The water source in our village has been damaged for months, forcing everyone to fetch water from the river.",
+        "title": "Broken village borehole in Kaiama",
+        "summary": "The village borehole has been broken for months, leaving residents to collect water from a stream.",
         "language": "ha",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "damaged water source",
-          "fetch water from the river"
+          "ta lalace tsawon watanni",
+          "kowa yana debo ruwa daga rafi"
         ],
-        "confidence": 0.8
+        "confidence": 0.99
       }
     },
     {
@@ -718,37 +712,38 @@
       "kind": "correct",
       "extraction": {
         "category": "waste",
-        "title": "Refuse Collection Delay at Market Entrance",
-        "summary": "Refuse has not been collected at the market entrance for two weeks, causing a bad smell.",
+        "title": "Uncollected waste at market entrance",
+        "summary": "Waste has not been collected at a market entrance in Baruten for two weeks and has a strong smell.",
         "language": "ha",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": true,
         "urgency_signals": [
-          "ba a kwashe shara",
-          "warin gaske"
+          "ba tsawon makonni biyu",
+          "tana warin gaske",
+          "a kofar kasuwa"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
       "id": "ha-06",
       "expected": "LGC",
-      "got": "REVIEW",
-      "kind": "over_cautious",
+      "got": "LGC",
+      "kind": "correct",
       "extraction": {
-        "category": "roads",
-        "title": "Street Light Malfunction in Ilorin West",
-        "summary": "Street lights have been out for a month, causing safety concerns at night.",
-        "language": "yo",
+        "category": "local_services",
+        "title": "Broken streetlight in Ilorin West",
+        "summary": "A streetlight has been broken for a month, and people are afraid to travel at night.",
+        "language": "ha",
         "road_type_hint": "unknown",
         "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "fitilar titi ta lalace",
+          "ta lalace tsawon wata daya",
           "mutane suna tsoron tafiya da dare"
         ],
-        "confidence": 0.9
+        "confidence": 0.97
       }
     },
     {
@@ -758,17 +753,16 @@
       "kind": "correct",
       "extraction": {
         "category": "roads",
-        "title": "Large pothole on the road in Pategi",
-        "summary": "There is a large pothole on the road in front of my house.",
+        "title": "Large pothole on road",
+        "summary": "A large pothole is on the road in front of the reporter's home in Pategi.",
         "language": "ha",
         "road_type_hint": "unknown",
-        "safety_level": 1,
+        "safety_level": 2,
         "near_sensitive_site": false,
         "urgency_signals": [
-          "babban rami",
-          "hanya a gaban gidana"
+          "babban rami a hanya"
         ],
-        "confidence": 0.9
+        "confidence": 0.99
       }
     },
     {
@@ -778,14 +772,14 @@
       "kind": "correct",
       "extraction": {
         "category": "other",
-        "title": "Incident Report Near My House",
-        "summary": "An incident occurred near my house.",
+        "title": "Unspecified incident near a home",
+        "summary": "A resident in Pategi reports that something happened near their home but gives no further details.",
         "language": "ha",
         "road_type_hint": "unknown",
         "safety_level": 0,
         "near_sensitive_site": false,
         "urgency_signals": [],
-        "confidence": 0.5
+        "confidence": 0.95
       }
     }
   ]
