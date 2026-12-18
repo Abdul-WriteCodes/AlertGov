@@ -38,6 +38,11 @@ AlertGOV has two major interface: The Public Interface and the Government Agency
 	- Update the issue for being resolved so that Citizens can see that government have fixed the problem
 
 
+DEMO 👇  
+🔗 [Try AlertGov here](https://alertgov.8p8.dev)
+
+---
+
 ## Key Roles and who sees what
 - **AI agent:** routes each issue to a department only when it is confident.
 - **Central admin: sees every issue and the AI's routing on the map, confirms or corrects the assignment, and handles everything marked "Awaiting review".
@@ -60,7 +65,7 @@ AlertGov is built with Claude Code coding agent (Sonnet 5.5), while I act as hum
 From idea to live product, AlertGOV is built with AI (ChatGPT and Claude Code in the following ways: 
 
 <p align="center">
-  <img src="assets/UseAI.png" alt="Logo" width="1000"/>
+  <img src="assets/UseAI.PNG" alt="Logo" width="1000"/>
 </p>
 
 1. Idea Generation and AI-Assisted Research with ChatGPT
