@@ -110,7 +110,7 @@ YAML-based workflows (`.github/workflows/*.yml`) support repeatable experiments 
 - **Experiment automation:** evaluation runs that save their results into the repository for analysis.
 
 
-👉 **Technical document on Use of AI:** [📄Read the PDF](assets/AlertGov-Technical-Document.pdf)
+👉 **Technical document on Use of AI:** [📄Read the PDF](assets/Use_of_AI.pdf)
 
 ---
 
