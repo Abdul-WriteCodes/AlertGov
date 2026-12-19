@@ -164,7 +164,7 @@ This needs only an OpenAI key. It does not touch Supabase or any live data.
 
 1. **Create a Supabase project.** In the SQL Editor, run the migration files in `supabase/migrations/` in order:
 
-   `0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, `0006_ai_accuracy.sql`, `0007_routing_facts.sql`, `0008_location_accuracy.sql`, `0009_alertgov_rebrand.sql`, `0010_agency_report.sql`
+   `0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, `0006_ai_accuracy.sql`, `0007_routing_facts.sql`, `0008_location_accuracy.sql`, , `0009_agency_report.sql`
 
    Or use the Supabase CLI. Run `0008` before deploying new code, because the dashboards read the column it adds.
 
