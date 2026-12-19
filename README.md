@@ -1,4 +1,4 @@
-# AlertGov
+# AlertGov: An AI-powered Civic Intelligence Platform for Reporting and Resolving Public Issues in Kwara State
 
 **Report a public problem. See it get fixed.**
 An AI-powered platform that connects Kwara State residents with the government agency responsible for fixing public issues.
