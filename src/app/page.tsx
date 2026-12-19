@@ -12,8 +12,8 @@ export const metadata = {
 /** Same questions feed the FAQ on the page and the FAQPage structured data, so they can never drift apart. */
 const FAQS = [
   {
-    q: "Is AlertGov connected to the government?",
-    a: "No. AlertGov uses a controlled demo dataset and simulated routing. It does not claim any government adoption or partnership, and no real department receives your report.",
+    q: "What is AlertGov?",
+    a: "AlertGov is an AI-powered intelligent platform built for the Govern track during the Kwara AI 2.0 Summit.",
   },
   {
     q: "Do I need an account to report a problem?",
@@ -167,7 +167,7 @@ export default function Home() {
               <p className="lp-pill"><i aria-hidden="true" />Independent civic platform · Kwara State</p>
               <h1>Report a public problem. See it <span className="lp-hl">get fixed.</span></h1>
               <p className="lp-lead">
-                A broken road, a blocked drain, a water fault: report it, and the right department gets it.
+                A broken road, a blocked drainage system, a municipal water pipeline fault or an abandoned public project within Kwara State: report it, and the right department gets it.
                 You can follow every step.
               </p>
               <ul className="lp-chips" aria-label="What AlertGov does">
@@ -199,7 +199,7 @@ export default function Home() {
           <div className="lp-start" id="start">
             <Doors />
             <p className="lp-note">
-              Free to use. Demo data only: AlertGov is not connected to any government system.
+              Free to use. AlertGov is built at Kwara AI Summit 2.0 Hackathon
             </p>
           </div>
         </div>
@@ -279,7 +279,7 @@ export default function Home() {
         <div className="lp-wrap">
           <footer className="lp-foot">
             <span>© {new Date().getFullYear()} AlertGov</span>
-            <span>Demo data only. Reports are routed by rules and AI, then checked by people.</span>
+            <span>Free to Use. Reports are routed by rules and AI, then checked by people.</span>
           </footer>
         </div>
       </div>

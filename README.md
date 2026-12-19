@@ -1,118 +1,223 @@
-# Idea and Hackathon Project Statement- AlertGov
-In Kwara state, residents often don't know which government agency is responsible for coordinating response to public issues (e.g. broken public infrastructures, abandoned projects, 
-a blocked drainange, damaged roads) or find it hard to see their demand for response get to the right department to take up action.
+# AlertGov
 
-AlertGov (built for the govern track) is built as an integrated platform that brings people and Kwara state government agency together in taking a collaborative effort in identifying public issues 
-(e.g. damaged roads, abandoned public infrastructure projects, illegal waste dumpings, damaged waterborne pipelines etc), report them in realtime through an AI agent that route all identified issues to the right agency/departmen (e.g. Ministry of Works, KWARMA, Kwara State Water Corporation etc) 
-through an AI agent so that appropiate intervention can be coordinated
+**Report a public problem. See it get fixed.**
+An AI-powered platform that connects Kwara State residents with the government agency responsible for fixing public issues.
 
+**Built for the Govern track during Kwara AI Summit 2.0.**
 
 <p align="center">
-  <img src="assets/landingpage.jpg" alt="Logo" width="1000"/>
+  <img src="assets/landingpage.jpg" alt="AlertGov Landing Page" width="1000"/>
 </p>
 
+## Problem
 
-AlertGov as an AI-powered platform promotes:
-- Citizen participation by enabling residents to use their mobile phone to reach government agency directly
-- Integrated reporting of issues, replacing fragmented systems (e.g. public call-outs, word of the mouth, social media escalations) that are traditionally used
-- Accountability: Every report issue is routed and tied to a specific agency responsible for fixing it
-- Faster and better service delivery: AI agent (GPT-6-Sol and text-embedding-3-small) analyse and sort reports by issues and urgency, so that officers sees problem in real-time and coordinate them to fix them
-- Transparency and Inclusion: Every issues fixed/unfixed is pinned on a public map for citizens and kwara state agency to see at the same time, making AlertGov a systen that brings Kwara residents more close to the government, 
+In Kwara State, residents often do not know which government agency is responsible for public issues such as damaged roads, blocked drainage, illegal waste dumps, damaged water pipelines and abandoned public projects. Even when residents spot a problem, getting it to the right department is hard.
 
+## Solution
 
-## How it works
-<p align="center">
-  <img src="assets/demo.jpg" alt="Logo" width="1000"/>
-</p>
+AlertGov lets residents report issues from their phones, then uses an AI agent to analyse, categorise, prioritise and route each report to the right agency or department (for example the Ministry of Works, KWARMA or the Kwara State Water Corporation). Every issue is pinned on a public map so residents and government can see its status.
 
-AlertGOV has two major interface: The Public Interface and the Government Agency Interface
-- At the public interface, Kwara Citizens can 
-	- Report public issues in their location (using English, Yoruba, Hausa and Pidgin)
-	- Pin the issue on a location on the map 
-	- An AI agent automatically accept the reported and pinned issue, prioritise them for urgency and send it to the responsible Government agency/department
-
-- At the Government Agency interface, a Kwara state agency official/admin can:
-	- View reported and pinned issues logged by Kwara citizens as they appeared on map
-	- Check for the AI agent accuracy in routing it to the right department
-	- Delegate the tasks to the appropiate agency if AI was wrong
-	- Update the issue for being resolved so that Citizens can see that government have fixed the problem
-
-
-DEMO 👇  
-🔗 [Try AlertGov here](https://alertgov.8p8.dev)
+- **Citizen participation:** residents report issues directly from their phones, in four languages.
+- **Integrated reporting:** one platform replaces fragmented channels such as call-outs, word of mouth and social media escalations.
+- **Accountability:** every report is tied to a specific agency responsible for it.
+- **Faster service delivery:** the AI agent (GPT-6-Sol, with text-embedding-3-small for matching similar reports) reads each report for issue type and urgency, so officers can act sooner.
+- **Transparency and inclusion:** resolved and unresolved issues are visible on a public map.
 
 ---
 
-## Key Roles and who sees what
-- **AI agent:** routes each issue to a department only when it is confident.
-- **Central admin: sees every issue and the AI's routing on the map, confirms or corrects the assignment, and handles everything marked "Awaiting review".
-- **Department officer: sees only issues assigned to their agency, on the map and in the list.
-- **Citizens and the public:** read public issues, .
-
-## Stacks
-AlertGov is built with Claude Code coding agent (Sonnet 5.5), while I act as human in the loop. The core stacks I used are:
-- Frontend: Next.js, React component, Typsecript, CSS, Progressive Web App
-- Backend: Next.js API Routes
-- Database: Supabase (Auth, Storage), PLpgSQL, PostGIS (location), pgvector
-- Map: Leaflet/OpenStreetMap
-- AI model: OpenAI Models (gpt-6-sol and text-embedding-3-small)
-- Security: Cloudflare Turnstile
-- IDE, Testing and Version Control: Notepadd++, Spyder. GitHub and GitHub Actions 
-- Deployment and Edge Runtime: Cloudflare Workers and Wranglers
-
-
-## How AI is used in Developing AlertGov
-From idea to live product, AlertGOV is built with AI (ChatGPT and Claude Code in the following ways: 
-
+## How it Works: Demo Video and Live Website
 <p align="center">
-  <img src="assets/UseAI.PNG" alt="Logo" width="1000"/>
+  <img src="assets/demo.jpg" alt="AlertGov Platform Demonstration" width="1000"/>
 </p>
 
-1. Idea Generation and AI-Assisted Research with ChatGPT
-I leveraged ChatGPT for preliminary analysis of the hackathon build tracks, research into governance-related public problems, and curation of ideas that could be feasibly developed into working prototypes. Key activities included:
-	- Problem discovery and prioritisation: Role-based prompting of ChatGPT to identify 20 public problems requiring effective governance and oversight in Nigeria, narrowing the scope to Kwara State
-	- Product specification: Using AI to assist in drafting the Product Requirements Document (PRD), aligning it with the system architecture and agent orchestration workflow that I conceptualised and developed.
+AlertGov has two interfaces: The Public Interface & the Government Interface
 
-2. AI-Assisted Development and Orchestration with Claude Code
-I leveraged Claude Code and role-based and context-aware iterative prompting to develop AlertGov's system architecture, implementation logic, and agent orchestration layer while making deliberate decisions regarding model selection, feature implementation, and refinement. Key activities included:
-	- Context and skill engineering: Providing Claude Code with task-specific instructions, reusable skills (SKILL.md), and implementation context to guide development.
-	- Iterative code generation: Generating, reviewing, refining, and integrating code through structured prompting and continuous feedback.
-	- Testing and debugging: Using AI-assisted testing, vulnerability analysis, debugging, and code refinement to identify and address implementation issues.
-
-3. Evaluation GitHub Actions and YAML-based Workflow Automation
-I integrated Claude Code with GitHub Actions and YAML-based workflow automation (.github/workflows/*.yml) to facilitate repeatable experiments, automated evaluation, and the recording of results. Key activities included:
-- Agent behaviour evaluation: Assessing orchestration reliability, task execution consistency, and failure handling across agent workflows.
-- Model output evaluation: Examining model-generated outputs for factual accuracy, hallucination risks, and reliability.
-- Experiment automation: Leveraging GitHub Actions to execute evaluation workflows, automate experiment runs, and populate repository directories with generated results for subsequent analysis.
+👉 **🎬 Live Demo Video:** [Click to Watch](https://drive.google.com/file/d/1b4102Fa2K8ByPHsaNNiD-DXq2T4jHsGL/view?usp=drivesdk)
 
 
-## Safety and Reliability of AlertGov
+> **Demo data notice.** This current version of AlertGov is a working prototype. It is not connected to any government system, the reports shown are synthetic, and routing is simulated. Figures count reports, not verified incidents.
 
+### 1. Public interface: residents report issues
+
+Residents can:
+- Report public issues in **English, Nigerian Pidgin, Yoruba and Hausa**.
+- Pin each issue to a location on the map.
+- Have their report read by an AI agent that assesses urgency and routes it to the right department. Vague reports are sent to a person for review instead of being guessed at.
+
+### 2. Government interface: agencies take action
+
+Officials and administrators can:
+- See reported issues on the map as they arrive.
+- Review the AI's routing reason and check that the issue went to the right department.
+- Reassign an issue when the AI got it wrong.
+- Update the status once an issue is resolved, so residents can see the government's response.
+
+
+---
+
+## Try the Live App in 2 minutes
+
+**As a resident**
+1. Open [alertgov.8p8.dev](https://alertgov.8p8.dev) and choose **Report a problem**.
+2. Describe the issue in English, Pidgin, Yoruba or Hausa, and pin it on the map.
+3. Submit. The AI reads the report and routes it to a department.
+4. Open **Public issues** to see it on the shared map.
+
+**As government staff**
+1. Open [alertgov.8p8.dev](https://alertgov.8p8.dev) and choose **Official sign-in** on the landing page and login with these credentials👇.
+   >- Email: Admin01@gmail.com 
+   >- Password: Admin_123
+2. Open an issue, check the AI's routing reason, and reassign it if it is wrong.
+3. Open **AI accuracy** and **Summary report** to see how well routing is working.
+
+---
+
+## Tech stack
+
+- **Frontend:** Next.js, React, TypeScript, CSS, Progressive Web App (PWA)
+- **Backend:** Next.js API routes
+- **Database:** Supabase (authentication and storage), PL/pgSQL, PostGIS (location data), pgvector
+- **Mapping:** Leaflet and OpenStreetMap
+- **AI models:** OpenAI GPT-6-Sol and text-embedding-3-small
+- **Security:** Cloudflare Turnstile
+- **Testing and version control:** GitHub and GitHub Actions
+- **Deployment and edge runtime:** Cloudflare Workers and Wrangler
+
+---
+
+## How AI was used to build AlertGov
+
+AlertGov was built with Claude Code as the coding agent (Sonnet 5.5), with me as the human in the loop. ChatGPT was used for research and ideation.
+
+<p align="center">
+  <img src="assets/UseAI.PNG" alt="How AI Was Used in AlertGov Development" width="1000"/>
+</p>
+
+### 1. Idea generation and research with ChatGPT
+- **Problem discovery:** role-based prompting to identify 20 public problems needing effective governance in Nigeria, then narrowing the focus to Kwara State.
+- **Product specification:** AI-assisted drafting of the Product Requirements Document, aligned with the system architecture and agent workflow I designed.
+
+### 2. Development and orchestration with Claude Code
+Using role-based, context-aware prompting, Claude Code helped develop the system architecture, implementation logic and agent orchestration layer. I made the decisions on model selection, features and refinement.
+- **Context and skill engineering:** task-specific instructions, reusable skills (`SKILL.md`) and implementation context.
+- **Iterative code generation:** code generated, reviewed, refined and integrated through structured prompting.
+- **Testing and debugging:** AI-assisted testing, vulnerability analysis and debugging.
+
+### 3. Evaluation with GitHub Actions
+YAML-based workflows (`.github/workflows/*.yml`) support repeatable experiments and automated evaluation.
+- **Agent behaviour:** orchestration reliability, task consistency and failure handling.
+- **Model output:** factual accuracy, hallucination risk and overall reliability.
+- **Experiment automation:** evaluation runs that save their results into the repository for analysis.
+
+
+👉 **Technical document on Use of AI:** [📄Read the PDF](assets/AlertGov-Technical-Document.pdf)
+
+---
+
+## Not built yet
+
+- AlertGov is not connected to any real government system. Agency routing is simulated.
+- Reports and figures in the demo are synthetic.
+- Real-world use would need a data-protection review under the Nigeria Data Protection Act before collecting reports from the public.
+- Yoruba and Hausa test cases still need native-speaker review.
+
+---
+
+## Quality Check: Safety and reliability of AlertGov's AI Agent
+AlertGov keeps a person in the loop: the AI suggests, and staff verify and can reassign. I also measured how often the AI's routing is right, using the same AI step and routing rules the live app uses, on **40 test reports** (14 English, 10 Pidgin, 8 Yoruba, 8 Hausa). Results of the Evaluation is shown as follows
+
+<p align="center">
+  <img src="assets/alertgov-model-evaluation.png" alt="AlertGov Model Evaluation" width="1000"/>
+</p>
+
+
+
+| Measure | gpt-4o-mini (small, low cost) | **GPT-6-Sol (used in AlertGov)** |
+|---|---|---|
+| Routing correct | 90% (36/40) | **100% (40/40)** |
+| Category correct | 90% (36/40) | **100% (40/40)** |
+| Clear reports routed correctly without a human | 87% (27/31) | **100% (31/31)** |
+| Vague reports sent to a human | 100% (9/9) | 100% (9/9) |
+| Urgent reports flagged as dangerous | 100% (9/9) | 100% (9/9) |
+| Confidently wrong (the mistake that matters most) | 1 | **0** |
+| Too cautious (clear report sent to a human) | 3 | 0 |
+
+> The smaller model's weakest area was Yoruba (75% correct), and its one confident error was a Yoruba report about a company dumping toxic waste into a river. GPT-6-Sol got every language right.
+
+**What these numbers do and do not show:**
+- This is a small test set of 40 reports, labelled by the project author. A perfect score here is not a guarantee of perfect routing in the field.
+- The Yoruba and Hausa cases should be reviewed by native speakers.
+- The test covers the AI's reading of each report and the routing rules that follow it. It does not measure duplicate merging, the priority score, the map, or the citizen and staff screens.
+
+Full results are in [`eval/results/`](eval/results). To reproduce them:
+
+```bash
+OPENAI_API_KEY=sk-... OPENAI_MODEL=gpt-6-sol EVAL_LABEL=gpt-6-sol npx tsx eval/run.ts
+```
+
+This needs only an OpenAI key. It does not touch Supabase or any live data.
+
+---
 
 
 ## Setup
-1. Create a Supabase project. In the SQL editor run `supabase/migrations/0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, then `0006_ai_accuracy.sql` (or use the Supabase CLI).
-2. `cp .env.example .env.local` and fill in the values. The service-role key and OpenAI key are server-only.
-3. `npm install && npm run dev`
-4. Seed synthetic data: `npm run seed`
-5. Create staff users in Supabase Auth, then link them:
+
+1. **Create a Supabase project.** In the SQL Editor, run the migration files in `supabase/migrations/` in order:
+
+   `0001_schema.sql`, `0002_seed_rules.sql`, `0003_grants.sql`, `0004_roles_and_isolation.sql`, `0005_staff_signup.sql`, `0006_ai_accuracy.sql`, `0007_routing_facts.sql`, `0008_location_accuracy.sql`, `0009_alertgov_rebrand.sql`, `0010_agency_report.sql`
+
+   Or use the Supabase CLI. Run `0008` before deploying new code, because the dashboards read the column it adds.
+
+2. **Configure environment variables.**
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Fill in the values and set `OPENAI_MODEL=gpt-6-sol`. The default in `.env.example` is the cheaper `gpt-4o-mini`. Keep the service-role key and OpenAI API key server-only.
+
+3. **Install and run.**
+
+   ```bash
+   npm install && npm run dev
+   ```
+
+4. **Seed synthetic data.**
+
+   ```bash
+   npm run seed
+   ```
+
+5. **Create staff users.** Create the accounts in Supabase Auth, then link each to a role and agency. A template is in `supabase/migrations/triage_admin.sql`:
+
    ```sql
    insert into profiles (user_id, role, agency_code)
    select id, 'triage_admin', null from auth.users where email = 'you@example.com';
+
    insert into profiles (user_id, role, agency_code)
    select id, 'officer', 'KWARMA' from auth.users where email = 'officer@example.com';
    ```
 
-## Deploy (Cloudflare Workers, alertgov.8p8.dev)
+## Deployment (Cloudflare Workers, alertgov.8p8.dev)
+
 ```bash
 npx wrangler login
+
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put OPENAI_API_KEY
 npx wrangler secret put IP_SALT
 npx wrangler secret put CRON_SECRET
 npx wrangler secret put TURNSTILE_SECRET   # optional but recommended
+
 npm run deploy
 ```
-`NEXT_PUBLIC_*` values are inlined at build time, so have them in `.env.local` (or your CI env) when you run `npm run deploy`. The domain is set in `wrangler.jsonc`. Set a monthly spend cap in the OpenAI dashboard.
 
-To retry reports stuck in `pending`/`failed`, call `POST /api/process-pending` with the `x-cron-secret` header from a scheduler.
+**Notes**
+- `NEXT_PUBLIC_*` variables are inlined at build time. Make them available in `.env.local` or your CI environment before `npm run deploy`.
+- The deployment domain is set in `wrangler.jsonc`.
+- Set a monthly spending limit in the OpenAI dashboard.
+- Add `alertgov.8p8.dev` to your Turnstile widget's allowed hostnames, and set your Supabase Site URL to `https://alertgov.8p8.dev`.
+
+## Processing pending reports
+
+To retry reports stuck in `pending` or `failed` status, send a `POST` request to `/api/process-pending` with the `x-cron-secret` header set to your cron secret. This can be run from an external scheduler.
