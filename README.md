@@ -32,7 +32,7 @@ AlertGov lets residents report issues from their phones, then uses an AI agent t
 
 AlertGov has two interfaces: The Public Interface & the Government Interface
 
-👉 **🎬 Live Demo Video:** [alertgov.8p8.dev](https://alertgov.8p8.dev)
+👉 **🎬 Live Demo Video:** [Click to Watch](https://drive.google.com/file/d/1b4102Fa2K8ByPHsaNNiD-DXq2T4jHsGL/view?usp=drivesdk)
 
 
 > **Demo data notice.** This current version of AlertGov is a working prototype. It is not connected to any government system, the reports shown are synthetic, and routing is simulated. Figures count reports, not verified incidents.
